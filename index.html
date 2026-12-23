@@ -1,2007 +1,464 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tax Lead Engine v7.0 — Ultra Intel + Scale Edition</title>
-
-  <!-- Inline SVG Favicon & Apple Touch Icon (Dark/Indigo/Emerald motif) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%236366f1' stroke-width='3'/%3E%3Cpath d='M18 42 L28 30 L36 36 L46 20' fill='none' stroke='%2310b981' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='20' r='4' fill='%2310b981'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f172a'/%3E%3Crect x='12' y='12' width='156' height='156' rx='28' fill='none' stroke='%236366f1' stroke-width='8'/%3E%3Cpath d='M48 118 L78 84 L102 102 L132 58' fill='none' stroke='%2310b981' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='132' cy='58' r='11' fill='%2310b981'/%3E%3C/svg%3E" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
-        }
-      }
-    };
-  </script>
-
+  <title>Tax Lead Engine v7.0</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M16 20h32v6H16zm0 11h24v6H16zm0 11h32v6H16z' fill='%2310b981'/%3E%3C/svg%3E" />
   <style>
-    .table-scroll-container {
-      max-height: 540px;
-      overflow: auto;
-      position: relative;
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #10b981;
+      --accent-ink: #052e16;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
-    .table-scroll-container table {
-      border-collapse: separate;
-      border-spacing: 0;
-      width: 100%;
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #059669;
+      --accent-ink: #ffffff;
+      --warn: #b45309;
+      --danger: #dc2626;
     }
-    .table-scroll-container thead th {
-      position: sticky;
-      top: 0;
-      z-index: 15;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
-    html.dark .table-scroll-container thead th {
-      background-color: #1e293b !important;
-      color: #f1f5f9;
-      border-bottom: 2px solid #475569;
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
     }
-    html:not(.dark) .table-scroll-container thead th {
-      background-color: #e2e8f0 !important;
-      color: #0f172a;
-      border-bottom: 2px solid #94a3b8;
+    .title h1 { margin: 0; font-size: 1.15rem; }
+    .title p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, a.pill, select, input {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+      font-size: 0.88rem; background: var(--surface-2); color: var(--text); text-decoration: none;
     }
-    html.dark tr.tier-1 { background-color: rgba(16, 185, 129, 0.08); }
-    html:not(.dark) tr.tier-1 { background-color: rgba(16, 185, 129, 0.09); }
-    html.dark tr.tier-2 { background-color: rgba(245, 158, 11, 0.08); }
-    html:not(.dark) tr.tier-2 { background-color: rgba(245, 158, 11, 0.09); }
-    html.dark tr.tier-3 { background-color: rgba(14, 165, 233, 0.08); }
-    html:not(.dark) tr.tier-3 { background-color: rgba(14, 165, 233, 0.09); }
-    html.dark tr.tier-4 { background-color: rgba(168, 85, 247, 0.08); }
-    html:not(.dark) tr.tier-4 { background-color: rgba(168, 85, 247, 0.08); }
-
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    button.ghost { background: transparent; }
+    button:active { transform: translateY(1px); }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .stat .k { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat .v { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px;
+    }
+    .tabs button[aria-selected="true"] {
+      background: var(--accent); color: var(--accent-ink); border-color: transparent;
+    }
+    .panel {
+      display: none; margin-top: 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .panel.active { display: block; }
+    details.drawer {
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); padding: 12px;
+    }
+    details.drawer summary { cursor: pointer; font-weight: 700; list-style: none; }
+    textarea {
+      width: 100%; min-height: 120px; margin-top: 10px; padding: 10px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .portals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .msg {
+      margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
-      .table-scroll-container { max-height: none !important; overflow: visible !important; }
+      header .controls, .tabs, details.drawer .row, .portals, #cmdModal { display: none !important; }
+      .panel { display: block !important; border: none; padding: 0; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans transition-colors duration-150">
-
-  <!-- Non-blocking Toast with optional Undo action -->
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-indigo-500/40 bg-slate-900 text-white px-4 py-3 shadow-2xl text-sm font-medium flex items-center gap-3">
-    <span id="toastMessage" class="flex-1"></span>
-    <button id="toastUndoBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Undo</button>
-  </div>
-
-  <!-- Row-Level Portal Override Modal -->
-  <div id="rowOverrideModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-extrabold">Row Portal Override</h3>
-          <p id="rowOverrideSubtitle" class="text-xs text-slate-500 dark:text-slate-400 font-mono"></p>
-        </div>
-        <button id="closeRowOverrideBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">✕</button>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Tax Lead Engine v7.0</h1>
+        <p id="statusLine">IndexedDB Ready • Safe Merge Active • Shortcuts Guarded in Inputs</p>
       </div>
-      <div>
-        <label for="rowOverrideUrlInput" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-          CUSTOM PORTAL / TAX URL (BLANK = COUNTY DEFAULT)
-        </label>
-        <input id="rowOverrideUrlInput" type="url" placeholder="https://... (supports {parcel}, {county}, {state}, {address}, {mailing})" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
+      <div class="controls">
+        <button id="themeBtn" type="button" class="ghost">Light / Dark</button>
+        <button id="snapBtn" type="button">Save Pull Snapshot</button>
+        <button id="exportJsonBtn" type="button">Export JSON</button>
+        <button id="printBtn" type="button" class="ghost">Print View</button>
       </div>
-      <div class="flex items-center justify-between pt-2">
-        <button id="clearRowOverrideBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-400/50 text-rose-600 dark:text-rose-400 text-xs font-bold">Clear Override</button>
-        <button id="saveRowOverrideBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Override</button>
-      </div>
-    </div>
-  </div>
+    </header>
 
-  <!-- Section 1: Top App Header + Mobile More Drawer + Date/Time/Weather + Snapshot -->
-  <header class="border-b border-slate-300 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 sticky top-0 z-30 backdrop-blur no-print">
-    <div class="max-w-[1600px] mx-auto px-4 py-3 space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 border-2 border-indigo-500 flex items-center justify-center shadow">
-            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
-              <path d="M14 44 L26 30 L36 38 L50 18" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="50" cy="18" r="4.5" fill="#10b981"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold tracking-tight leading-tight flex flex-wrap items-center gap-2">
-              Tax Lead Engine
-              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-600 text-white font-bold">v7.0 Ultra Intel + Scale</span>
-            </h1>
-            <p class="text-xs text-slate-600 dark:text-slate-400">100% Offline IndexedDB · Zero Paid APIs · Shortcuts: Ctrl/Cmd+K, Alt+N</p>
-          </div>
-        </div>
-
-        <!-- Always-visible primary controls + desktop secondary controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div id="storageMeter" class="hidden md:inline-flex text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 font-mono">
-            Storage: estimating…
-          </div>
-          <button id="themeToggleBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
-            ☀️ Light Mode
-          </button>
-          <button id="saveSnapshotBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow">
-            Save Pull Snapshot
-          </button>
-          <span id="baselineBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
-            No baseline saved
-          </span>
-
-          <!-- Desktop secondary buttons -->
-          <button id="printBtn" type="button" class="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
-            Print
-          </button>
-          <button id="exportJsonBtnTop" type="button" class="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
-            Export JSON Backup
-          </button>
-
-          <!-- Mobile More Drawer Toggle (< 768px) -->
-          <button id="mobileMoreBtn" type="button" class="md:hidden px-3 py-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
-            More ▾
-          </button>
-        </div>
-      </div>
-
-      <!-- Date/Time/Weather Pill + Mismatch Banner -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-slate-200 dark:border-slate-800">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="clockBadge" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono font-semibold">
-            Loading clock…
-          </span>
-          <span id="weatherBadge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-800 dark:text-sky-200 border border-sky-500/30 font-semibold">
-            Bellevue, NE · 25°F · Light showers snow · 17 mph NW (Cached)
-          </span>
-          <button id="geoWeatherBtn" type="button" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">
-            📍 Use GPS Weather
-          </button>
-          <button id="toggleWeatherEditBtn" type="button" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">
-            Edit Offline Weather
-          </button>
-        </div>
-        <span id="baselineMismatchAlert" class="hidden px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-bold"></span>
-      </div>
-
-      <!-- Inline Manual/Offline Weather Editor -->
-      <div id="weatherEditorPanel" class="hidden p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 flex flex-wrap items-center gap-2 text-xs">
-        <input id="weatherLocInput" type="text" placeholder="Location (e.g., Bellevue, NE)" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex-1 min-w-[140px]" />
-        <input id="weatherTempInput" type="text" placeholder="Temp (e.g., 25°F)" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 w-24" />
-        <input id="weatherCondInput" type="text" placeholder="Conditions" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 flex-1 min-w-[140px]" />
-        <input id="weatherWindInput" type="text" placeholder="Wind (e.g., 17 mph NW)" class="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 w-36" />
-        <button id="saveWeatherBtn" type="button" class="px-3 py-1 rounded bg-indigo-600 text-white font-bold">Save</button>
-      </div>
-
-      <!-- Mobile More Drawer (< 768px) -->
-      <div id="mobileMoreDrawer" class="hidden md:hidden p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="mobileStorageMeter" class="text-xs font-mono px-2 py-1 rounded bg-slate-200 dark:bg-slate-800">Storage: estimating…</span>
-          <button id="mobilePrintBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">Print</button>
-          <button id="mobileExportJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Export JSON Backup</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="mobileExportPresetsBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Export Presets</button>
-          <label class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">
-            Import Presets
-            <input id="mobileImportPresetsInput" type="file" accept=".json" class="hidden" />
-          </label>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-[1600px] mx-auto px-4 py-5 space-y-5">
-
-    <!-- Presets + $100/Day Goal Pace Tracker -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
-      <div class="lg:col-span-2 rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div>
-            <h2 class="text-sm font-bold">1-Click Presets</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Jump straight into a county &amp; priority view. Save, delete, or export/import custom presets.</p>
-          </div>
-          <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-            As-of Pull Date:
-            <input id="pullDateInput" type="date" value="2026-12-23" class="text-xs px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-          </label>
-        </div>
-        <div id="presetList" class="flex flex-wrap gap-2 mb-3"></div>
-        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <input id="newPresetName" type="text" placeholder="Custom preset name (e.g., Sarpy LLCs)" class="flex-1 min-w-[180px] text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="addPresetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-            + Save Current View
-          </button>
-          <button id="exportPresetsBtn" type="button" class="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
-            Export Presets
-          </button>
-          <label class="hidden md:inline-flex px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">
-            Import Presets
-            <input id="importPresetsInput" type="file" accept=".json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- $100/Day Goal Pace Tracker -->
-      <div class="rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-bold">$100/Day Goal Pace Tracker</h2>
-            <span id="paceLabel" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">$0 / $3,000 mo (0%)</span>
-          </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
-            Search demand <span class="font-bold">[Est.]</span>: <strong>1,200–3,500/mo</strong> · Earning ranges:
-            Low <strong>$0–$120/mo</strong> · Expected <strong>$150–$450/mo</strong> · High <strong>$500–$900/mo</strong>
-          </p>
-          <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-3">
-            <div id="paceBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-add-sale="9" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white transition">+$9</button>
-          <button type="button" data-add-sale="15" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white transition">+$15</button>
-          <button type="button" data-add-sale="25" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white transition">+$25</button>
-          <button id="resetSalesBtn" type="button" class="ml-auto text-[11px] text-slate-500 hover:text-rose-500 font-semibold">Reset</button>
-        </div>
-      </div>
+    <section class="stats" aria-label="Pipeline metrics">
+      <div class="stat"><div class="k">Total Leads</div><div class="v" id="mTotal">0</div></div>
+      <div class="stat"><div class="k">Delinquent Sum</div><div class="v" id="mOwed">$0</div></div>
+      <div class="stat"><div class="k">Snapshots Saved</div><div class="v" id="mSnaps">0</div></div>
+      <div class="stat"><div class="k">$100/Day Pace</div><div class="v" id="mPace">0%</div></div>
     </section>
 
-    <!-- 7-Step Workflow Stepper -->
-    <nav class="rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm no-print">
-      <div id="stepperTabs" class="flex flex-wrap gap-1.5 justify-between"></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="setup" aria-selected="true">1. Setup &amp; Leads</button>
+      <button role="tab" data-tab="triage" aria-selected="false">2. Triage</button>
+      <button role="tab" data-tab="snapshots" aria-selected="false">3. Snapshots</button>
+      <button role="tab" data-tab="export" aria-selected="false">6. Export CSV</button>
     </nav>
 
-    <!-- STEP 1: Setup & Organized Leads -->
-    <section id="stepPanel1" class="step-panel space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 no-print">
-        <div class="rounded-2xl border border-indigo-300 dark:border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/30 p-4">
-          <h2 class="text-sm font-bold text-indigo-900 dark:text-indigo-200 mb-1">Plain-English Takeaway</h2>
-          <p id="takeawayNote" class="text-xs leading-relaxed text-indigo-900/90 dark:text-indigo-100/90">Loading leads…</p>
-        </div>
-
-        <!-- Section 2: County Setup, Guard, Source Precedence & Editable URLs -->
-        <div class="lg:col-span-2 rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h2 class="text-sm font-bold">County Setup, Guard &amp; Source Precedence</h2>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="stateGuardBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
-                Guard Active: NE stays in NE
-              </span>
-              <span id="countyUrlStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                Verified Portal
-              </span>
-              <span id="countyOverrideStamp" class="text-[10px] text-slate-500 dark:text-slate-400 font-mono"></span>
-              <button id="toggleCountyUrlEditorBtn" type="button" class="text-[10px] px-2.5 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
-                Edit County Lookup URLs
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-              <label for="stateSelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">STATE (ALL 50)</label>
-              <select id="stateSelect" class="w-full text-xs font-bold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
-            </div>
-            <div>
-              <label for="countySelect" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">COUNTY</label>
-              <select id="countySelect" class="w-full text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
-              <input id="countyCustomInput" type="text" placeholder="Type custom county…" class="hidden mt-1.5 w-full text-xs font-semibold px-3 py-1.5 rounded-lg border border-indigo-400 dark:border-indigo-500 bg-white dark:bg-slate-900" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="portalUrlInput" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">PINNED CAMA / TAX PORTAL URL</label>
-              <input id="portalUrlInput" type="url" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
-            </div>
-          </div>
-
-          <!-- County Portal Links -->
-          <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mr-1">Portals:</span>
-              <a id="countyTaxLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">Tax ↗</a>
-              <a id="countyAssessorLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Assessor ↗</a>
-              <a id="countyMapLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">Map ↗</a>
-              <a id="countyMailLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold">Mail ↗</a>
-            </div>
-            <span id="countyPortalNote" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
-          </div>
-
-          <!-- 12-Month Pull Now Calendar Radar -->
-          <div id="calendarRadarBar" class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">12-Month Pull Radar</span>
-                <select id="radarMonthSelect" aria-label="Active Radar Month" class="text-[11px] font-bold px-2 py-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
-                <span id="radarStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Evaluating…</span>
-                <span id="radarMetaText" class="text-[11px] text-slate-600 dark:text-slate-400"></span>
-              </div>
-              <label class="text-[10px] font-bold px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700">
-                Import Calendar Overrides JSON
-                <input id="importCalendarOverridesInput" type="file" accept=".json" class="hidden" />
-              </label>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span class="font-bold text-slate-500 dark:text-slate-400 mr-1">Cadence Rotation:</span>
-              <button type="button" data-radar-group="monthly" class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-bold hover:bg-indigo-600 hover:text-white transition">Monthly Engines (TX/GA)</button>
-              <button type="button" data-radar-group="spring" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold hover:bg-emerald-600 hover:text-white transition">Spring/Summer Lien Wave</button>
-              <button type="button" data-radar-group="fall" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-bold hover:bg-amber-600 hover:text-white transition">Fall/Year-End Wave</button>
-              <span id="radarActiveChips" class="flex flex-wrap items-center gap-1 ml-1"></span>
-            </div>
-          </div>
-
-          <!-- Expandable Per-County Editable Lookup URL Panel -->
-          <div id="countyUrlEditorPanel" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                Tokens: <code class="font-mono">{parcel}</code>, <code class="font-mono">{county}</code>, <code class="font-mono">{state}</code>, <code class="font-mono">{address}</code>, <code class="font-mono">{mailing}</code> · Key: <strong id="countyUrlKeyLabel">NE|Sarpy County</strong>.
-              </p>
-              <div class="flex items-center gap-1.5">
-                <button id="autoFillCountyUrlsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Auto-Fill Defaults</button>
-                <button id="resetCountyUrlsBtn" type="button" class="px-2.5 py-1 rounded-lg border border-rose-400/50 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-[11px] font-bold">Reset to Default</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <div>
-                <label for="countyTaxUrlInput" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">TAX URL</label>
-                <input id="countyTaxUrlInput" type="url" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
-              </div>
-              <div>
-                <label for="countyAssessorUrlInput" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">ASSESSOR URL</label>
-                <input id="countyAssessorUrlInput" type="url" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
-              </div>
-              <div>
-                <label for="countyMapUrlInput" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">MAP URL</label>
-                <input id="countyMapUrlInput" type="url" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
-              </div>
-              <div>
-                <label for="countyMailUrlInput" class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-0.5">MAIL URL</label>
-                <input id="countyMailUrlInput" type="url" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono" />
-              </div>
-            </div>
-          </div>
-        </div>
+    <section id="panel-setup" class="panel active">
+      <div class="row">
+        <label class="muted">State:
+          <select id="stateSel">
+            <option value="NE">NE — Nebraska</option>
+            <option value="IA">IA — Iowa</option>
+            <option value="TX">TX — Texas</option>
+          </select>
+        </label>
+        <label class="muted">County:
+          <input id="countyInp" value="Sarpy County" />
+        </label>
+        <label class="muted">As-of Pull Date:
+          <input id="pullDateInp" type="date" value="2026-12-23" />
+        </label>
+        <button id="loadStarterBtn" type="button">Load Sarpy Starter (7)</button>
       </div>
 
-      <!-- Section 3: Chunked CSV Importer + Quarantine + Alias Mapping -->
-      <div class="rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm no-print">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-bold">Chunked CSV Importer (BOM-Safe · String APN · 5,000 rows/flush)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Quarantined / Skipped: <strong id="quarantineCountBadge" class="text-amber-600 dark:text-amber-400">0</strong>
-              <button id="exportQuarantineBtn" type="button" class="hidden ml-2 underline text-indigo-600 dark:text-indigo-400 font-bold">Download Quarantine CSV</button>
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <label class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer">
-              Import JSON Backup
-              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
-            </label>
-            <button id="togglePasteBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
-              Paste CSV Rows
-            </button>
-            <button id="dedupeParcelsBtn" type="button" class="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold">
-              Merge Duplicates
-            </button>
-            <button id="resetStarterBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold">
-              Reset Starter 7
-            </button>
-          </div>
+      <details class="drawer" open style="margin-top:12px;">
+        <summary>Sources &amp; Clean (Paste Pipe / CSV / Tab Rows — Append &amp; Dedupe)</summary>
+        <p class="muted" style="margin:6px 0 0;">
+          Format: <code>Parcel | Owner | Property Address | Mailing Address | Tax Owed | Assessed Value</code>. Existing snapshots are never wiped.
+        </p>
+        <textarea id="pasteBox" placeholder="010012345 | Acme Holdings LLC | 104 Main St, Papillion, NE | PO Box 12, Omaha, NE | 4280 | 185000&#10;010098765,Jane Doe,210 Lincoln Ave,210 Lincoln Ave,1920,124000"></textarea>
+        <div class="row">
+          <button id="organizeBtn" type="button" class="primary">Organize &amp; Merge Rows</button>
+          <button id="clearPasteBtn" type="button" class="ghost">Clear Box</button>
+          <button id="copyCsvBtn" type="button" class="ghost">Copy Clean CSV</button>
         </div>
+      </details>
 
-        <div id="csvDropZone" class="mt-3 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-3 text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50/70 dark:bg-slate-950/40">
-          <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
-          <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Drag &amp; drop CSV here, or <span class="text-indigo-600 dark:text-indigo-400 underline">click to choose file</span></p>
-          <div id="importProgressWrap" class="hidden mt-2 max-w-md mx-auto">
-            <div class="flex justify-between text-[11px] font-semibold mb-1">
-              <span id="importProgressText">Reading CSV…</span>
-              <span id="importProgressPct">0%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-              <div id="importProgressBar" class="h-full bg-indigo-500 transition-all duration-150" style="width: 0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="pasteCsvBox" class="hidden mt-3 space-y-2">
-          <textarea id="pasteCsvTextarea" rows="4" placeholder="PARCEL,OWNER,PROPERTY ADDRESS,MAILING ADDRESS,OWED,ASSESSED" class="w-full text-xs font-mono p-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"></textarea>
-          <button id="importPastedCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-            Import Pasted Rows
-          </button>
-        </div>
+      <div class="portals" aria-label="County Portals">
+        <a class="pill" href="https://www.sarpy.gov/981/Tax-Sale-Information" target="_blank" rel="noopener">Tax Sale ↗</a>
+        <a class="pill" href="https://www.sarpy.gov/366/Real-Estate-Taxes" target="_blank" rel="noopener">Treasurer / Taxes ↗</a>
+        <a class="pill" href="https://revenue.nebraska.gov/PAD/real-property/nebraska-delinquent-real-property-list" target="_blank" rel="noopener">NE DOR List ↗</a>
       </div>
 
-      <!-- Auto Missing-Field Locator Banner -->
-      <div class="rounded-2xl border border-amber-300/70 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-950/20 p-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="space-y-0.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-amber-900 dark:text-amber-200">Auto Missing-Field Locator</span>
-            <span id="lookupQueueCounter" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 font-bold">0 row(s) in lookup queue</span>
-          </div>
-          <p id="locatorBannerText" class="text-xs text-amber-900/85 dark:text-amber-100/85">Calculating missing fields…</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="nextMissingLookupBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
-            Next Missing Lookup ↗
-          </button>
-          <button id="quickFixFirst3Btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-            Quick Fix First 3 Rows
-          </button>
-        </div>
-      </div>
+      <div id="msgBox" class="msg" role="status">Ready. Paste rows above or load the 7-row Sarpy starter set.</div>
 
-      <!-- Section 4: Organized Leads Table -->
-      <div class="rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-extrabold">Organized Leads (Inline Quick-Edit)</h2>
-            <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 text-xs font-bold no-print">
-              <button id="modeStrictBtn" type="button" class="px-2.5 py-1 rounded-md transition">Strict Ready</button>
-              <button id="modeLenientBtn" type="button" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white transition">Draft / Lenient</button>
-            </div>
-            <button id="autoSortBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 no-print">
-              Auto-Sort Priority: ON
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="readyCounterBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700/50">
-              0 Ready · 0 Total
-            </span>
-            <button id="toolbarAutoPickTop5Btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
-              ★ Auto-Pick Top 5
-            </button>
-            <input id="searchInput" type="text" placeholder="Search parcel, owner, addr…" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 w-44 focus:outline-none focus:ring-2 focus:ring-indigo-500 no-print" />
-            <select id="pageSizeSelect" class="text-xs px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold no-print">
-              <option value="25">25 / page</option>
-              <option value="50" selected>50 / page</option>
-              <option value="100">100 / page</option>
-              <option value="250">250 / page</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Bulk Actions Bar -->
-        <div id="bulkActionBar" class="hidden mb-3 p-2.5 rounded-xl border border-indigo-400/40 bg-indigo-500/10 flex flex-wrap items-center justify-between gap-2 no-print">
-          <span id="bulkSelectedCount" class="text-xs font-bold text-indigo-800 dark:text-indigo-200">0 selected</span>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="bulkVerifyBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Mark CAMA Verified</button>
-            <button id="bulkAddSampleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Add to Sample</button>
-            <button id="bulkRemoveSampleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-slate-400/60 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold">Remove from Sample</button>
-            <button id="bulkClearPendingBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Clear Pending</button>
-            <button id="bulkDeleteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Delete</button>
-          </div>
-        </div>
-
-        <!-- Quick Filter Pills -->
-        <div id="filterPills" class="flex flex-wrap gap-2 mb-3 no-print"></div>
-
-        <!-- Sticky Header Scrollable Table (Single Bulk Checkbox + STATUS Pills right after TIER) -->
-        <div class="table-scroll-container rounded-xl border border-slate-300 dark:border-slate-700">
-          <table class="text-xs text-left">
-            <thead>
-              <tr>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap"><input id="selectPageCheckbox" type="checkbox" title="Select page rows" /></th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">SCORE</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">TIER</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">STATUS</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">GATE</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">DIFF</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">PARCEL</th>
-                <th class="px-2 py-2.5 font-bold min-w-[175px]">OWNER</th>
-                <th class="px-2 py-2.5 font-bold min-w-[165px]">PROPERTY ADDR</th>
-                <th class="px-2 py-2.5 font-bold min-w-[175px]">MAILING ADDR</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">OWED</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">ASSESSED $</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">EST. EQUITY</th>
-                <th class="px-2 py-2.5 font-bold min-w-[130px]">NOTES</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">DEL</th>
-                <th class="px-2 py-2.5 font-bold whitespace-nowrap">MISSING / SOURCE / URL</th>
-              </tr>
-            </thead>
-            <tbody id="leadsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs no-print">
-          <span id="pageInfo" class="text-slate-600 dark:text-slate-400 font-medium">Page 1 of 1</span>
-          <div class="flex items-center gap-2">
-            <button id="prevPageBtn" type="button" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 disabled:opacity-40 font-semibold">Prev</button>
-            <button id="nextPageBtn" type="button" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 disabled:opacity-40 font-semibold">Next</button>
-          </div>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>State</th><th>County</th><th>Parcel</th><th>Owner</th>
+              <th>Property Address</th><th>Mailing Address</th><th>Tax Owed</th><th>Assessed</th><th>Pull Date</th>
+            </tr>
+          </thead>
+          <tbody id="leadTbody"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- STEP 2: Beta Sample Builder -->
-    <section id="stepPanel2" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold">Step 2 — Beta Sample Builder</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Uses your starred Sample rows or auto-picks top priority leads.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="autoPickTop5Btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">★ Auto-Pick Top 5</button>
-          <button id="autoPickSampleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Auto-Pick Top 10</button>
-          <button id="copySampleSummaryBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Copy Sample Pitch</button>
-        </div>
+    <section id="panel-triage" class="panel">
+      <div class="row">
+        <input id="filterInp" placeholder="Filter by parcel, owner, or county..." style="min-width:260px;" />
+        <label class="muted">Min Tax Owed ($): <input id="minOwedInp" type="number" value="0" min="0" step="250" /></label>
       </div>
-      <div id="samplePreviewBox" class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs font-mono whitespace-pre-wrap bg-slate-50 dark:bg-slate-950"></div>
+      <p class="muted" style="margin-top:10px;">Filtered rows mirror to the table in Setup &amp; Leads; use Export CSV for buyer handoff.</p>
     </section>
 
-    <!-- STEP 3: Testimonials -->
-    <section id="stepPanel3" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-extrabold">Step 3 — Testimonials &amp; 3-Unlocks-Tier Tracker</h2>
-          <p id="testimonialUnlockStatus" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">0 / 3 Testimonials Logged — Tier 1 Locked</p>
-        </div>
-        <button id="addTestimonialBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ Log Tester Reply</button>
+    <section id="panel-snapshots" class="panel">
+      <p class="muted">Saved baseline pulls stored locally in IndexedDB.</p>
+      <div id="snapList" class="msg">No snapshots saved yet.</div>
+    </section>
+
+    <section id="panel-export" class="panel">
+      <div class="row">
+        <button id="downloadCsvBtn" type="button" class="primary">Download CSV</button>
+        <button id="copyExportBtn" type="button">Copy CSV</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <input id="testBuyerInput" type="text" placeholder="Buyer / Investor name" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        <input id="testCountyInput" type="text" placeholder="County tested (e.g., Sarpy, NE)" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        <input id="testQuoteInput" type="text" placeholder="Short quote / feedback" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-      </div>
-      <div id="testimonialsList" class="space-y-2"></div>
+      <textarea id="csvPreview" readonly style="min-height:180px;"></textarea>
     </section>
-
-    <!-- STEP 4: Buyer Hooks -->
-    <section id="stepPanel4" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-      <h2 class="text-base font-extrabold">Step 4 — Buyer Angle &amp; Teaser Hooks</h2>
-      <textarea id="hooksOutput" rows="7" readonly class="w-full text-xs font-mono p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"></textarea>
-      <button id="copyHooksBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy Hooks</button>
-    </section>
-
-    <!-- STEP 5: Disclosure Gate -->
-    <section id="stepPanel5" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-      <h2 class="text-base font-extrabold">Step 5 — All Sales Final / No-Refund Disclosure</h2>
-      <textarea id="disclosureText" rows="5" class="w-full text-xs font-mono p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"></textarea>
-      <button id="copyDisclosureBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Copy Disclosure</button>
-    </section>
-
-    <!-- STEP 6: Buyer-Ready CSV Export -->
-    <section id="stepPanel6" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-      <h2 class="text-base font-extrabold">Step 6 — Buyer-Ready CSV Export (Locked Schema + Manifest)</h2>
-      <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-400/40 px-3 py-1.5 rounded-lg cursor-pointer">
-        <input id="allowStaleStrictExport" type="checkbox" class="rounded" />
-        Allow STALE / UNVERIFIED rows in forced export (stamps warning in filename &amp; manifest)
-      </label>
-      <div class="flex flex-wrap gap-2">
-        <button data-export-mode="filtered" type="button" class="export-csv-btn px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Export Filtered Rows</button>
-        <button data-export-mode="ready" type="button" class="export-csv-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Export Ready Rows Only</button>
-        <button data-export-mode="tier1" type="button" class="export-csv-btn px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">Export Tier 1 Entities</button>
-        <button data-export-mode="sample" type="button" class="export-csv-btn px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Export Selected Sample</button>
-      </div>
-    </section>
-
-    <!-- STEP 7: Receipt + Handoff DM & Buyer CRM -->
-    <section id="stepPanel7" class="step-panel hidden rounded-2xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-      <h2 class="text-base font-extrabold">Step 7 — Receipt + Async Handoff DM &amp; Buyer CRM</h2>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <input id="crmNameInput" type="text" placeholder="Buyer name" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        <input id="crmBatchInput" type="text" placeholder="Batch (e.g., Sarpy T1)" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        <input id="crmAmountInput" type="number" placeholder="Paid $" class="text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-        <button id="addCrmBtn" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">+ Log Buyer Receipt</button>
-      </div>
-      <textarea id="handoffDmBox" rows="7" readonly class="w-full text-xs font-mono p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"></textarea>
-      <button id="copyHandoffBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Copy Handoff DM</button>
-      <div id="crmList" class="space-y-2"></div>
-    </section>
-
-  </main>
+  </div>
 
   <script>
-  (() => {
-    'use strict';
+    (() => {
+      const THEME_KEY = "tle_v7_theme";
+      const DB_NAME = "TaxLeadEngine_v7";
+      const DB_VER = 1;
+      const STARTER_ROWS = [
+        "010110001 | Heartland Lots LLC | 412 Washington St, Papillion, NE | 412 Washington St, Papillion, NE | 3120 | 142000",
+        "010110002 | Riverbend Holdings | 880 S 84th St, La Vista, NE | PO Box 441, Omaha, NE | 6890 | 295000",
+        "010110003 | M. Alvarez | 1502 Harlan Dr, Bellevue, NE | 1502 Harlan Dr, Bellevue, NE | 2140 | 118000",
+        "010110004 | Prairie Ridge Trust | 309 N Jefferson St, Papillion, NE | 900 Dodge St, Omaha, NE | 5410 | 230000",
+        "010110005 | D. Kowalski | 724 Tara Plaza, Papillion, NE | 724 Tara Plaza, Papillion, NE | 1785 | 109000",
+        "010110006 | Midwest Equity Group | 11905 S 25th St, Bellevue, NE | 202 S 18th St, Omaha, NE | 8450 | 360000",
+        "010110007 | K. Patel | 518 Giles Rd, La Vista, NE | 518 Giles Rd, La Vista, NE | 2690 | 156000"
+      ];
 
-    // =========================================================================
-    // SECTION 2: 50-STATE DIRECTORY, NORMALIZATION, GUARD & STATE_CALENDAR
-    // =========================================================================
-    const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      let db = null;
+      let leads = [];
+      let snapshots = [];
 
-    const STATE_CALENDAR = {
-      TX: { saleType: 'Deed', pattern: 'first_tuesday_monthly', peakMonths: [1,2,3,4,5,6,7,8,9,10,11,12], freshnessDays: 30, confidence: 'Verified' },
-      GA: { saleType: 'Deed', pattern: 'first_tuesday_monthly', peakMonths: [1,2,3,4,5,6,7,8,9,10,11,12], freshnessDays: 30, confidence: 'Verified' },
-      AZ: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [2], freshnessDays: 90, confidence: 'Verified' },
-      NE: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [3], freshnessDays: 90, confidence: 'Verified' },
-      FL: { saleType: 'Hybrid', pattern: 'annual_window', peakMonths: [5,6], freshnessDays: 90, confidence: 'Verified' },
-      IA: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [6], freshnessDays: 90, confidence: 'Typical' },
-      OK: { saleType: 'Deed', pattern: 'annual_window', peakMonths: [6], freshnessDays: 90, confidence: 'Typical' },
-      IL: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [6,7,8,9,10,11], freshnessDays: 90, confidence: 'Typical' },
-      MS: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [8], freshnessDays: 90, confidence: 'Typical' },
-      MO: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [8], freshnessDays: 90, confidence: 'Typical' },
-      IN: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [9,10], freshnessDays: 90, confidence: 'Typical' },
-      CO: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [10,11,12], freshnessDays: 90, confidence: 'Typical' },
-      SC: { saleType: 'Deed', pattern: 'annual_window', peakMonths: [10,11,12], freshnessDays: 90, confidence: 'Typical' },
-      ND: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [10,11,12], freshnessDays: 90, confidence: 'Typical' },
-      SD: { saleType: 'Lien', pattern: 'annual_window', peakMonths: [12], freshnessDays: 90, confidence: 'Typical' }
-    };
+      const $ = (id) => document.getElementById(id);
 
-    const US_STATES = [
-      ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],
-      ['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['FL','Florida'],['GA','Georgia'],
-      ['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],
-      ['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],
-      ['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],
-      ['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],
-      ['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],
-      ['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],
-      ['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],
-      ['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']
-    ];
-
-    const COUNTY_DIRECTORY = {
-      AZ: ['Maricopa County','Pima County','Pinal County','Yavapai County'],
-      CA: ['Los Angeles County','San Diego County','Orange County','Riverside County','Sacramento County'],
-      CO: ['Denver County','El Paso County','Arapahoe County','Jefferson County'],
-      FL: ['Miami-Dade County','Broward County','Hillsborough County','Orange County'],
-      GA: ['Fulton County','DeKalb County','Gwinnett County','Cobb County'],
-      IL: ['Cook County','DuPage County','Lake County','Will County'],
-      LA: ['Orleans Parish','Jefferson Parish','East Baton Rouge Parish'],
-      NC: ['Mecklenburg County','Wake County','Guilford County'],
-      NE: ['Sarpy County','Douglas County','Lancaster County','Hall County','Buffalo County'],
-      NV: ['Clark County','Washoe County','Carson City'],
-      OH: ['Franklin County','Cuyahoga County','Hamilton County'],
-      TX: ['Harris County','Dallas County','Tarrant County','Bexar County','Travis County'],
-      WA: ['King County','Pierce County','Snohomish County']
-    };
-
-    const VERIFIED_PORTALS = {
-      'NE|Sarpy County': {
-        portalUrl: 'https://apps.sarpy.gov/CaptureCZ/CAPortal/CAMA/CAPortal/CZ_MainPage.aspx',
-        taxUrl: 'https://www.sarpy.gov/608/Pay',
-        assessorUrl: 'https://apps.sarpy.gov/CaptureCZ/CAPortal/CAMA/CAPortal/CZ_MainPage.aspx',
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query={address}',
-        mailUrl: 'https://www.google.com/maps/search/?api=1&query={mailing}',
-        label: 'Verified Sarpy CAMA & Tax'
-      },
-      'NE|Douglas County': {
-        portalUrl: 'https://apps.douglas.co.us/treasurer/',
-        taxUrl: 'https://apps.douglas.co.us/treasurer/',
-        assessorUrl: 'https://www.dcassessor.org/',
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query={address}',
-        mailUrl: 'https://www.google.com/maps/search/?api=1&query={mailing}',
-        label: 'Verified Douglas Treasurer & Assessor'
-      },
-      'TX|Harris County': {
-        portalUrl: 'https://hcad.org/',
-        taxUrl: 'https://www.hctax.net/',
-        assessorUrl: 'https://hcad.org/',
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query={address}',
-        mailUrl: 'https://www.google.com/maps/search/?api=1&query={mailing}',
-        label: 'Verified Harris County HCAD & Tax'
-      },
-      'FL|Miami-Dade County': {
-        portalUrl: 'https://www.miamidade.gov/pa/',
-        taxUrl: 'https://www.miamidade.gov/global/service.page?Mduid_service=ser1465824113598290',
-        assessorUrl: 'https://www.miamidade.gov/pa/',
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query={address}',
-        mailUrl: 'https://www.google.com/maps/search/?api=1&query={mailing}',
-        label: 'Verified Miami-Dade PA & Tax'
+      function applyTheme(theme) {
+        const next = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
       }
-    };
 
-    function normalizeJurisdictionName(raw) {
-      let s = String(raw || '').replace(/[.'’]/g, '').replace(/\s+/g, ' ').trim();
-      if (!s) return '';
-      if (!/\b(county|parish|borough|city)\b$/i.test(s)) s = `${s} County`;
-      return s.replace(/\b\w+/g, w => (w.toLowerCase() === 'of' ? 'of' : w[0].toUpperCase() + w.slice(1).toLowerCase()));
-    }
-
-    function getCountiesForState(st) {
-      return COUNTY_DIRECTORY[st] || [`${st} Central County`];
-    }
-
-    function isCountyVerifiedInState(st, county) {
-      const norm = normalizeJurisdictionName(county).toLowerCase();
-      const list = COUNTY_DIRECTORY[st] || [];
-      if (!list.length) return true;
-      return list.some(c => c.toLowerCase() === norm);
-    }
-
-    function buildDefaultCountyUrls(st, county) {
-      const code = String(st || 'NE').toUpperCase();
-      const normCounty = normalizeJurisdictionName(county);
-      const key = `${code}|${normCounty}`;
-      if (VERIFIED_PORTALS[key]) {
-        return { ...VERIFIED_PORTALS[key], source: 'Verified Portal', asOf: '' };
-      }
-      const qTax = encodeURIComponent(`${normCounty} ${code} delinquent tax parcel lookup`);
-      const qAssessor = encodeURIComponent(`${normCounty} ${code} assessor CAMA parcel search`);
-      return {
-        portalUrl: `https://duckduckgo.com/?q=${qAssessor}`,
-        taxUrl: `https://duckduckgo.com/?q=${qTax}`,
-        assessorUrl: `https://duckduckgo.com/?q=${qAssessor}`,
-        mapUrl: 'https://www.google.com/maps/search/?api=1&query={address}',
-        mailUrl: 'https://www.google.com/maps/search/?api=1&query={mailing}',
-        source: 'Search Hub',
-        asOf: '',
-        label: `Fallback Search Hub (${normCounty}, ${code})`
-      };
-    }
-
-    function sanitizeHttpUrl(raw, fallback = '') {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      if (/^(javascript|data|vbscript|file):/i.test(s)) return fallback;
-      try {
-        const u = new URL(s);
-        if (u.protocol === 'https:' || u.protocol === 'http:') return s;
-      } catch {}
-      return fallback;
-    }
-
-    function applyUrlTokens(template, row) {
-      const st = row.state || state.stateCode;
-      const county = normalizeJurisdictionName(row.county || state.county);
-      const parcel = row.parcel || '';
-      const propAddr = row.propAddr || `${parcel} ${county} ${st}`.trim();
-      const mailAddr = row.mailAddr || propAddr;
-      const replaced = String(template || '')
-        .replace(/\{parcel\}/gi, encodeURIComponent(parcel))
-        .replace(/\{county\}/gi, encodeURIComponent(county))
-        .replace(/\{state\}/gi, encodeURIComponent(st))
-        .replace(/\{address\}/gi, encodeURIComponent(propAddr))
-        .replace(/\{mailing\}/gi, encodeURIComponent(mailAddr));
-      return sanitizeHttpUrl(replaced, `https://duckduckgo.com/?q=${encodeURIComponent(`${parcel} ${county} ${st}`)}`);
-    }
-
-    function getNextFirstTuesday(refDate = new Date()) {
-      const firstOfMonth = (yr, mo) => {
-        const d = new Date(yr, mo, 1);
-        return new Date(yr, mo, 1 + ((2 - d.getDay() + 7) % 7));
-      };
-      let c = firstOfMonth(refDate.getFullYear(), refDate.getMonth());
-      const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-      if (c < today) c = firstOfMonth(refDate.getFullYear(), refDate.getMonth() + 1);
-      return c;
-    }
-
-    function getEffectiveCalendar(st, county) {
-      const code = String(st || 'NE').toUpperCase();
-      const cKey = `${code}|${normalizeJurisdictionName(county)}`;
-      const base = STATE_CALENDAR[code] || { saleType: 'Hybrid', pattern: 'rolling_county', peakMonths: [], freshnessDays: 90, confidence: 'County-Specific' };
-      const ov = state.calendarOverrides?.[cKey] || state.calendarOverrides?.[code];
-      return ov ? { ...base, ...ov } : base;
-    }
-
-    function evaluateCalendarWindow(st, county, month1To12) {
-      const cal = getEffectiveCalendar(st, county);
-      const mo = Number(month1To12) || (new Date().getMonth() + 1);
-      if (cal.pattern === 'first_tuesday_monthly') {
-        const nextTue = getNextFirstTuesday(new Date());
-        return {
-          status: 'Active / Imminent',
-          cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
-          detail: `${cal.saleType} · Next 1st Tue: ${nextTue.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
-          cal
-        };
-      }
-      if (!cal.peakMonths?.length) {
-        return { status: 'County-Specific', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30', detail: `${cal.saleType} · Verify Treasurer`, cal };
-      }
-      if (cal.peakMonths.includes(mo)) {
-        return { status: 'Active / Imminent', cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40', detail: `${cal.saleType} · Peak (${cal.peakMonths.map(x => MONTH_NAMES[x - 1]).join('/')})`, cal };
-      }
-      const dist = Math.min(...cal.peakMonths.map(pm => (pm - mo + 12) % 12));
-      if (dist <= 3) {
-        return { status: `Prep Window (${dist * 30}d)`, cls: 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40', detail: `${cal.saleType} · Next Peak: ${cal.peakMonths.map(x => MONTH_NAMES[x - 1]).join('/')}`, cal };
-      }
-      return { status: 'Off-Cycle', cls: 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700', detail: `${cal.saleType} · Peaks: ${cal.peakMonths.map(x => MONTH_NAMES[x - 1]).join('/')}`, cal };
-    }
-
-    function isRowStale(row) {
-      const cal = getEffectiveCalendar(row.state || state.stateCode, row.county || state.county);
-      const maxDays = Number(cal.freshnessDays) || 90;
-      const pullMs = Date.parse(row.pullDate || state.pullDate);
-      if (Number.isNaN(pullMs)) return false;
-      return ((Date.now() - pullMs) / 86400000) > maxDays;
-    }
-
-    // =========================================================================
-    // STARTER 7 & 6 BUILT-IN PRESETS
-    // =========================================================================
-    const STARTER_7 = [
-      { parcel: '010320881', owner: 'BELLEVUE HOLDINGS LLC', propAddr: '108 W MISSION AVE BELLEVUE NE', mailAddr: '3101 O ST LINCOLN NE 68510', owed: 5057.05, assessed: 294159, notes: 'Entity / LLC', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010322116', owner: 'SEDLACEK BROTHERS INC', propAddr: '214 GALVIN RD BELLEVUE NE', mailAddr: 'Pending Lookup', owed: 3890.00, assessed: 215000, notes: 'Corp / CAMA check', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010345902', owner: 'HEARTLAND CAPITAL GROUP LLC', propAddr: '402 FRANKLIN ST BELLEVUE NE', mailAddr: 'PO BOX 8812 OMAHA NE 68108', owed: 6420.50, assessed: 340000, notes: 'Absentee LLC', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010351110', owner: 'MIDWEST TRUSTEE SERVICES', propAddr: '901 CORNHUSKER RD BELLEVUE NE', mailAddr: 'Pending Lookup', owed: 2740.00, assessed: 0, notes: 'Trust / Missing value', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010366721', owner: 'RIVERFRONT ESTATE TRUST', propAddr: '1205 RIVER DR BELLEVUE NE', mailAddr: '740 S 13TH ST OMAHA NE 68102', owed: 8115.25, assessed: 412000, notes: 'Estate / High equity', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010378440', owner: 'OMAHA INVESTMENTS LP', propAddr: '550 FORT CROOK RD BELLEVUE NE', mailAddr: 'Pending Lookup', owed: 4310.00, assessed: 0, notes: 'LP / Lookup queue', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} },
-      { parcel: '010390112', owner: 'JOHNSON ROBERT & MARY', propAddr: '712 LINCOLN RD BELLEVUE NE', mailAddr: '712 LINCOLN RD BELLEVUE NE', owed: 1925.40, assessed: 185000, notes: 'Owner-occ check', verified: false, selectedSample: false, state: 'NE', county: 'Sarpy County', portalOverride: '', provenance: {} }
-    ];
-
-    const DEFAULT_PRESETS = [
-      { id: 'sarpy-starter-7', name: 'Sarpy County NE Starter 7', stateCode: 'NE', county: 'Sarpy County', filter: 'all' },
-      { id: 'douglas-ne', name: 'Douglas County NE', stateCode: 'NE', county: 'Douglas County', filter: 'all' },
-      { id: 'tier-1', name: 'Tier 1: Entities/LLCs', stateCode: 'NE', county: 'Sarpy County', filter: 'tier1' },
-      { id: 'tier-2', name: 'Tier 2: Trusts/Estates', stateCode: 'NE', county: 'Sarpy County', filter: 'tier2' },
-      { id: 'tier-3', name: 'Tier 3: Absentee Owners', stateCode: 'NE', county: 'Sarpy County', filter: 'tier3' },
-      { id: 'high-eq', name: 'High Equity/Owed', stateCode: 'NE', county: 'Sarpy County', filter: 'highEq' }
-    ];
-
-    // =========================================================================
-    // STORAGE (INDEXEDDB + LOCALSTORAGE FALLBACK) & STATE
-    // =========================================================================
-    const DB_NAME = 'TaxLeadEngine_v7_DB';
-    let db = null;
-    let undoSnapshot = null;
-
-    const state = {
-      leads: [],
-      quarantine: [],
-      selectedParcels: new Set(),
-      activeFilter: 'all',
-      search: '',
-      page: 1,
-      pageSize: 50,
-      mode: 'lenient',
-      autoSort: true,
-      activeStep: 1,
-      stateCode: 'NE',
-      county: 'Sarpy County',
-      countyUrls: {},
-      calendarOverrides: {},
-      radarMonth: new Date().getMonth() + 1,
-      pullDate: '2026-12-23',
-      weather: { location: 'Bellevue, NE', temp: '25°F', condition: 'Light showers snow', wind: '17 mph NW', source: 'Cached' },
-      salesTotal: 0,
-      presets: [...DEFAULT_PRESETS],
-      testimonials: [],
-      crm: [],
-      baselineMap: {},
-      baselineMeta: null,
-      activeOverrideParcel: '',
-      disclosureText: 'ALL SALES FINAL / NO REFUNDS. Public tax-delinquent records as of the stated pull date for investor research only. Verify parcel status, redemption terms, and liens directly on the county portal.'
-    };
-
-    function lsGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
-    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-
-    function openDB() {
-      return new Promise(resolve => {
-        if (!('indexedDB' in window)) return resolve(null);
-        try {
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = e => {
-            const d = e.target.result;
-            if (!d.objectStoreNames.contains('leads')) d.createObjectStore('leads', { keyPath: 'parcel' });
-            if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+      function openDb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VER);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains("leads")) {
+              d.createObjectStore("leads", { keyPath: "key" });
+            }
+            if (!d.objectStoreNames.contains("snapshots")) {
+              d.createObjectStore("snapshots", { keyPath: "id", autoIncrement: true });
+            }
           };
           req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch { resolve(null); }
-      });
-    }
-
-    async function idbGetAllLeads() {
-      if (!db) return lsGet('tle_v7_leads', []);
-      return new Promise(resolve => {
-        const tx = db.transaction('leads', 'readonly');
-        const req = tx.objectStore('leads').getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => resolve(lsGet('tle_v7_leads', []));
-      });
-    }
-
-    async function idbPutLeads(rows) {
-      if (!rows?.length) return;
-      if (!db) {
-        const map = new Map(lsGet('tle_v7_leads', []).map(r => [r.parcel, r]));
-        rows.forEach(r => map.set(r.parcel, r));
-        lsSet('tle_v7_leads', Array.from(map.values()));
-        return;
-      }
-      return new Promise(resolve => {
-        const tx = db.transaction('leads', 'readwrite');
-        const store = tx.objectStore('leads');
-        rows.forEach(r => store.put(r));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    async function idbDeleteLeads(parcels) {
-      if (!parcels?.length) return;
-      if (!db) {
-        const set = new Set(parcels);
-        lsSet('tle_v7_leads', lsGet('tle_v7_leads', []).filter(r => !set.has(r.parcel)));
-        return;
-      }
-      return new Promise(resolve => {
-        const tx = db.transaction('leads', 'readwrite');
-        const store = tx.objectStore('leads');
-        parcels.forEach(p => store.delete(p));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    async function idbClearAndReplaceLeads(rows) {
-      if (!db) { lsSet('tle_v7_leads', rows); return; }
-      return new Promise(resolve => {
-        const tx = db.transaction('leads', 'readwrite');
-        const store = tx.objectStore('leads');
-        store.clear();
-        rows.forEach(r => store.put(r));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    async function idbGetMeta(key, fb) {
-      if (!db) return lsGet('tle_v7_meta_' + key, fb);
-      return new Promise(resolve => {
-        const tx = db.transaction('meta', 'readonly');
-        const req = tx.objectStore('meta').get(key);
-        req.onsuccess = () => resolve(req.result ? req.result.value : fb);
-        req.onerror = () => resolve(fb);
-      });
-    }
-
-    async function idbSetMeta(key, value) {
-      lsSet('tle_v7_meta_' + key, value);
-      if (!db) return;
-      return new Promise(resolve => {
-        const tx = db.transaction('meta', 'readwrite');
-        tx.objectStore('meta').put({ key, value });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => resolve();
-      });
-    }
-
-    async function updateStorageMeter() {
-      let text = `Storage: ${state.leads.length} rows (local)`;
-      if (navigator.storage?.estimate) {
-        try {
-          const { usage = 0, quota = 0 } = await navigator.storage.estimate();
-          text = `Storage: ${(usage / 1048576).toFixed(2)} / ${Math.round(quota / 1048576)} MB`;
-        } catch {}
-      }
-      document.getElementById('storageMeter').textContent = text;
-      document.getElementById('mobileStorageMeter').textContent = text;
-    }
-
-    // =========================================================================
-    // SECTION 3 & 4: PLACEHOLDER GUARDS, CLASSIFICATION, PROVENANCE & DIFFS
-    // =========================================================================
-    const PLACEHOLDER_RE = /^(n\/a|na|null|none|tbd|unknown|-|--|pending lookup|\$?0(\.00)?)$/i;
-
-    function isPlaceholderValue(val, numericMode = false) {
-      const s = String(val ?? '').trim();
-      if (!s) return true;
-      if (PLACEHOLDER_RE.test(s)) return true;
-      if (numericMode) {
-        const num = Number(s.replace(/[$,]/g, ''));
-        return !Number.isFinite(num) || num <= 0;
-      }
-      return false;
-    }
-
-    function normalizeRow(raw) {
-      const parcel = String(raw.parcel ?? '').replace(/^\uFEFF/, '').trim();
-      const owner = String(raw.owner ?? '').trim();
-      const propAddr = String(raw.propAddr ?? '').trim();
-      let mailAddr = String(raw.mailAddr ?? '').trim();
-      if (isPlaceholderValue(mailAddr) || (propAddr && mailAddr.toLowerCase() === propAddr.toLowerCase())) {
-        mailAddr = 'Pending Lookup';
-      }
-      const owed = Number(String(raw.owed ?? 0).replace(/[$,]/g, '')) || 0;
-      const assessed = Number(String(raw.assessed ?? 0).replace(/[$,]/g, '')) || 0;
-      const camaVerified = Boolean(raw.camaVerified ?? raw.verified);
-      const selectedSample = Boolean(raw.selectedSample ?? raw.isSample);
-      return {
-        parcel,
-        owner,
-        propAddr,
-        mailAddr,
-        owed,
-        assessed,
-        notes: String(raw.notes ?? '').trim(),
-        verified: camaVerified,
-        camaVerified,
-        selectedSample,
-        isSample: selectedSample,
-        state: String(raw.state || state.stateCode || 'NE').toUpperCase(),
-        county: normalizeJurisdictionName(raw.county || state.county || 'Sarpy County'),
-        portalOverride: sanitizeHttpUrl(raw.portalOverride || '', ''),
-        provenance: raw.provenance && typeof raw.provenance === 'object' ? raw.provenance : {}
-      };
-    }
-
-    function classifyRow(row) {
-      const o = (row.owner || '').toUpperCase();
-      const isEntity = /\b(LLC|INC|CORP|LP|LLP|HOLDINGS|CAPITAL|GROUP|VENTURES|INVESTMENTS|ENTERPRISES|COMPANY|CO\.)\b/.test(o);
-      const isTrust = /\b(TRUST|TRUSTEE|ESTATE|REVOCABLE|LIVING TRUST|HEIRS)\b/.test(o);
-      const mailPending = isPlaceholderValue(row.mailAddr);
-      const isAbsentee = !mailPending && row.propAddr && row.mailAddr.toLowerCase() !== row.propAddr.toLowerCase();
-      const estEquity = Math.max(0, (Number(row.assessed) || 0) - (Number(row.owed) || 0));
-      const isHighEq = estEquity >= 150000 || (Number(row.owed) || 0) >= 5000;
-
-      let tier = 5, tierLabel = 'T5 · Standard', tierClass = 'tier-5';
-      if (isEntity) { tier = 1; tierLabel = 'T1 · Entity/LLC'; tierClass = 'tier-1'; }
-      else if (isTrust) { tier = 2; tierLabel = 'T2 · Trust/Estate'; tierClass = 'tier-2'; }
-      else if (isAbsentee) { tier = 3; tierLabel = 'T3 · Absentee'; tierClass = 'tier-3'; }
-      else if (isHighEq) { tier = 4; tierLabel = 'T4 · High Eq/Owed'; tierClass = 'tier-4'; }
-
-      const missing = [];
-      if (isPlaceholderValue(row.owner)) missing.push('Owner');
-      if (isPlaceholderValue(row.propAddr)) missing.push('Prop Addr');
-      if (mailPending) missing.push('Mailing');
-      if (isPlaceholderValue(row.owed, true)) missing.push('Owed');
-      if (isPlaceholderValue(row.assessed, true)) missing.push('Assessed $');
-
-      let score = Math.max(0, 100 - missing.length * 18);
-      if (row.verified) score = Math.min(100, score + 10);
-      if (tier === 1) score = Math.min(100, score + 8);
-
-      const stale = isRowStale(row);
-      const strictReady = missing.length === 0 && row.verified && !stale;
-      const draftReady = Boolean(row.parcel && !isPlaceholderValue(row.owner) && !isPlaceholderValue(row.owed, true));
-
-      let gateLabel = 'READY ✓', gateCls = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300';
-      if (stale) { gateLabel = 'GATE: STALE'; gateCls = 'bg-rose-500/20 text-rose-700 dark:text-rose-300'; }
-      else if (!row.verified) { gateLabel = 'GATE: UNVERIFIED'; gateCls = 'bg-amber-500/20 text-amber-800 dark:text-amber-300'; }
-      else if (missing.length) { gateLabel = 'GATE: INCOMPLETE'; gateCls = 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'; }
-
-      return { tier, tierLabel, tierClass, estEquity, missing, score, strictReady, draftReady, stale, gateLabel, gateCls };
-    }
-
-    function getDiffInfo(row) {
-      const base = state.baselineMap[row.parcel];
-      if (!base) return { tag: 'NEW', detail: 'Not in saved baseline', cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' };
-      const changes = [];
-      if (String(base.owner || '') !== String(row.owner || '')) changes.push('owner');
-      if (String(base.mailAddr || '') !== String(row.mailAddr || '')) changes.push('mail');
-      if (Number(base.owed || 0) !== Number(row.owed || 0)) changes.push('owed');
-      if (Number(base.assessed || 0) !== Number(row.assessed || 0)) changes.push('assessed');
-      if (changes.length) return { tag: 'CHANGED', detail: `Changed: ${changes.join(', ')}`, cls: 'bg-amber-500/20 text-amber-800 dark:text-amber-300' };
-      return { tag: 'REPEAT', detail: 'Matches saved baseline', cls: 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400' };
-    }
-
-    function getCountyUrlEntry(st, county) {
-      const normCounty = normalizeJurisdictionName(county);
-      const key = `${String(st || 'NE').toUpperCase()}|${normCounty}`;
-      const defaults = buildDefaultCountyUrls(st, normCounty);
-      const saved = state.countyUrls?.[key];
-      if (!saved || typeof saved !== 'object') return defaults;
-      return {
-        portalUrl: sanitizeHttpUrl(saved.portalUrl, defaults.portalUrl),
-        taxUrl: sanitizeHttpUrl(saved.taxUrl, defaults.taxUrl),
-        assessorUrl: sanitizeHttpUrl(saved.assessorUrl, defaults.assessorUrl),
-        mapUrl: sanitizeHttpUrl(saved.mapUrl, defaults.mapUrl),
-        mailUrl: sanitizeHttpUrl(saved.mailUrl, defaults.mailUrl),
-        source: 'County Override',
-        asOf: saved.asOf || '',
-        label: `County Override (${key})`
-      };
-    }
-
-    function buildLookupUrls(row) {
-      const st = row.state || state.stateCode;
-      const county = normalizeJurisdictionName(row.county || state.county);
-      const entry = getCountyUrlEntry(st, county);
-      const rowOverride = sanitizeHttpUrl(row.portalOverride, '');
-      const ctx = { ...row, state: st, county };
-      const sourceBadge = rowOverride ? 'Row Override' : entry.source;
-      return {
-        tax: rowOverride ? applyUrlTokens(rowOverride, ctx) : applyUrlTokens(entry.taxUrl || entry.portalUrl, ctx),
-        assessor: rowOverride ? applyUrlTokens(rowOverride, ctx) : applyUrlTokens(entry.assessorUrl || entry.portalUrl, ctx),
-        map: applyUrlTokens(entry.mapUrl, ctx),
-        mail: applyUrlTokens(entry.mailUrl, ctx),
-        sourceBadge
-      };
-    }
-
-    // =========================================================================
-    // TOAST WITH UNDO, CLOCK & GEOLOCATION WEATHER
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg, canUndo = false) {
-      const box = document.getElementById('toastBox');
-      const msgEl = document.getElementById('toastMessage');
-      const undoBtn = document.getElementById('toastUndoBtn');
-      msgEl.textContent = msg;
-      undoBtn.classList.toggle('hidden', !(canUndo && undoSnapshot));
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), canUndo ? 6000 : 2800);
-    }
-
-    function renderWeatherBadge() {
-      const w = state.weather;
-      document.getElementById('weatherBadge').textContent =
-        `${w.location} · ${w.temp} · ${w.condition} · ${w.wind} (${w.source})`;
-    }
-
-    async function fetchOpenMeteoWeather(lat, lon) {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Weather fetch failed');
-      const data = await res.json();
-      const cur = data.current || {};
-      const codeMap = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 61: 'Light rain', 71: 'Light snow', 85: 'Light showers snow' };
-      const dirs = ['N','NE','E','SE','S','SW','W','NW'];
-      const dir = dirs[Math.round(((cur.wind_direction_10m || 0) % 360) / 45) % 8];
-      state.weather = {
-        location: `GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`,
-        temp: `${Math.round(cur.temperature_2m ?? 25)}°F`,
-        condition: codeMap[cur.weather_code] || 'Current conditions',
-        wind: `${Math.round(cur.wind_speed_10m ?? 0)} mph ${dir}`,
-        source: 'Live GPS'
-      };
-      await idbSetMeta('weather', state.weather);
-      renderWeatherBadge();
-      showToast('Updated weather from GPS');
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function copyTextSafe(text) {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch {}
-      document.body.removeChild(ta);
-    }
-
-    // =========================================================================
-    // RENDERERS
-    // =========================================================================
-    function populateStateCountyDropdowns(st, county) {
-      const stSel = document.getElementById('stateSelect');
-      stSel.innerHTML = US_STATES.map(([c, n]) => `<option value="${c}" ${c === st ? 'selected' : ''}>${c} — ${n}</option>`).join('');
-      rebuildCountyDropdown(st, county);
-    }
-
-    function rebuildCountyDropdown(st, county) {
-      const norm = normalizeJurisdictionName(county);
-      const cSel = document.getElementById('countySelect');
-      const customInp = document.getElementById('countyCustomInput');
-      const list = COUNTY_DIRECTORY[st] || [];
-      const known = list.includes(norm);
-      cSel.innerHTML = list.map(c => `<option value="${escapeHtml(c)}" ${known && c === norm ? 'selected' : ''}>${escapeHtml(c)}</option>`)
-        .concat(`<option value="__CUSTOM__" ${!known ? 'selected' : ''}>Other / Custom County…</option>`).join('');
-      if (!known) { customInp.classList.remove('hidden'); customInp.value = norm; }
-      else { customInp.classList.add('hidden'); customInp.value = ''; }
-
-      const guard = document.getElementById('stateGuardBadge');
-      if (isCountyVerifiedInState(st, norm)) {
-        guard.textContent = `Guard Active: ${st} stays in ${st}`;
-        guard.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30';
-      } else {
-        guard.textContent = `⚠ Unlisted in ${st}: "${norm}"`;
-        guard.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold border border-amber-500/40';
-      }
-      renderBaselineMismatch();
-    }
-
-    function renderBaselineMismatch() {
-      const el = document.getElementById('baselineMismatchAlert');
-      const b = state.baselineMeta;
-      if (!b) { el.classList.add('hidden'); return; }
-      const curKey = `${state.stateCode}|${normalizeJurisdictionName(state.county)}`;
-      if (b.key && b.key !== curKey) {
-        el.textContent = `⚠ Baseline mismatch: saved for ${b.key}, active is ${curKey}`;
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
-      }
-    }
-
-    function syncCountyUrlEditorUI() {
-      const normCounty = normalizeJurisdictionName(state.county);
-      const key = `${state.stateCode}|${normCounty}`;
-      const entry = getCountyUrlEntry(state.stateCode, normCounty);
-      document.getElementById('countyUrlKeyLabel').textContent = key;
-      document.getElementById('portalUrlInput').value = entry.portalUrl;
-      document.getElementById('countyTaxUrlInput').value = entry.taxUrl;
-      document.getElementById('countyAssessorUrlInput').value = entry.assessorUrl;
-      document.getElementById('countyMapUrlInput').value = entry.mapUrl;
-      document.getElementById('countyMailUrlInput').value = entry.mailUrl;
-
-      const ctx = { parcel: '', propAddr: `${normCounty}, ${state.stateCode}`, mailAddr: `${normCounty}, ${state.stateCode}`, state: state.stateCode, county: normCounty };
-      document.getElementById('countyTaxLink').href = applyUrlTokens(entry.taxUrl, ctx);
-      document.getElementById('countyAssessorLink').href = applyUrlTokens(entry.assessorUrl, ctx);
-      document.getElementById('countyMapLink').href = applyUrlTokens(entry.mapUrl, ctx);
-      document.getElementById('countyMailLink').href = applyUrlTokens(entry.mailUrl, ctx);
-      document.getElementById('countyPortalNote').textContent = entry.label || entry.source;
-      document.getElementById('countyOverrideStamp').textContent = entry.asOf ? `asOf ${entry.asOf}` : '';
-
-      const badge = document.getElementById('countyUrlStatusBadge');
-      badge.textContent = entry.source;
-      badge.className = entry.source === 'County Override'
-        ? 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30'
-        : (entry.source === 'Verified Portal'
-          ? 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-          : 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40');
-      renderCalendarRadar();
-    }
-
-    function renderCalendarRadar() {
-      const sel = document.getElementById('radarMonthSelect');
-      if (!sel.options.length) sel.innerHTML = MONTH_NAMES.map((m, i) => `<option value="${i + 1}">${m} (${i + 1})</option>`).join('');
-      sel.value = String(state.radarMonth);
-      const ev = evaluateCalendarWindow(state.stateCode, state.county, state.radarMonth);
-      const b = document.getElementById('radarStatusBadge');
-      b.textContent = ev.status; b.className = `text-[10px] px-2 py-0.5 rounded-full font-bold border ${ev.cls}`;
-      document.getElementById('radarMetaText').textContent = `${ev.detail} · Staleness: ${ev.cal.freshnessDays}d`;
-
-      const chips = Object.keys(STATE_CALENDAR).filter(st => evaluateCalendarWindow(st, '', state.radarMonth).status !== 'Off-Cycle').slice(0, 10);
-      const chipsEl = document.getElementById('radarActiveChips');
-      chipsEl.innerHTML = chips.map(st => `<button type="button" data-jump-state="${st}" class="px-2 py-0.5 rounded-full border ${st === state.stateCode ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'} font-bold">${st}</button>`).join('');
-      chipsEl.querySelectorAll('[data-jump-state]').forEach(btn => btn.addEventListener('click', async () => {
-        state.stateCode = btn.dataset.jumpState;
-        state.county = getCountiesForState(state.stateCode)[0];
-        populateStateCountyDropdowns(state.stateCode, state.county);
-        syncCountyUrlEditorUI();
-        await idbSetMeta('stateCode', state.stateCode);
-        await idbSetMeta('county', state.county);
-        renderPresets(); renderTable();
-      }));
-    }
-
-    function renderPresets() {
-      const builtIn = new Set(DEFAULT_PRESETS.map(p => p.id));
-      const wrap = document.getElementById('presetList');
-      wrap.innerHTML = state.presets.map(p => {
-        const active = p.stateCode === state.stateCode && p.county === state.county && p.filter === state.activeFilter;
-        const del = !builtIn.has(p.id) ? `<button type="button" data-del-preset="${escapeHtml(p.id)}" class="ml-1 text-rose-500 font-extrabold">×</button>` : '';
-        return `<div class="inline-flex items-center rounded-full border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'} px-3 py-1 text-xs font-bold"><button type="button" data-apply-preset="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>${del}</div>`;
-      }).join('');
-      wrap.querySelectorAll('[data-apply-preset]').forEach(btn => btn.addEventListener('click', async () => {
-        const p = state.presets.find(x => x.id === btn.dataset.applyPreset);
-        if (!p) return;
-        state.stateCode = p.stateCode; state.county = p.county; state.activeFilter = p.filter || 'all'; state.page = 1;
-        populateStateCountyDropdowns(state.stateCode, state.county); syncCountyUrlEditorUI();
-        await idbSetMeta('stateCode', state.stateCode); await idbSetMeta('county', state.county);
-        renderPresets(); renderTable();
-      }));
-      wrap.querySelectorAll('[data-del-preset]').forEach(btn => btn.addEventListener('click', async () => {
-        state.presets = state.presets.filter(p => p.id !== btn.dataset.delPreset);
-        await idbSetMeta('presets', state.presets); renderPresets();
-      }));
-    }
-
-    function renderStepper() {
-      const steps = [[1,'1. Setup & Leads'],[2,'2. Beta Sample'],[3,'3. Testimonials'],[4,'4. Buyer Hooks'],[5,'5. Disclosure'],[6,'6. Export CSV'],[7,'7. Handoff & CRM']];
-      document.getElementById('stepperTabs').innerHTML = steps.map(([n, l]) => `<button type="button" data-step="${n}" class="px-3 py-2 rounded-xl text-xs font-bold transition ${state.activeStep === n ? 'bg-indigo-600 text-white shadow' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'}">${l}</button>`).join('');
-      document.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', async () => {
-        state.activeStep = Number(btn.dataset.step);
-        await idbSetMeta('activeStep', state.activeStep);
-        syncStepPanels();
-      }));
-      syncStepPanels();
-    }
-
-    function syncStepPanels() {
-      document.querySelectorAll('.step-panel').forEach((el, i) => el.classList.toggle('hidden', i + 1 !== state.activeStep));
-      renderWorkflowViews();
-    }
-
-    function getFilteredSortedRows() {
-      const q = state.search.trim().toLowerCase();
-      let rows = state.leads.map(r => ({ row: r, meta: classifyRow(r) })).filter(({ row, meta }) => {
-        if (state.activeFilter === 'tier1' && meta.tier !== 1) return false;
-        if (state.activeFilter === 'tier2' && meta.tier !== 2) return false;
-        if (state.activeFilter === 'tier3' && meta.tier !== 3) return false;
-        if (state.activeFilter === 'highEq' && !(meta.estEquity >= 150000 || row.owed >= 5000)) return false;
-        if (state.activeFilter === 'missingAssessed' && !isPlaceholderValue(row.assessed, true)) return false;
-        if (state.activeFilter === 'missingMailing' && !isPlaceholderValue(row.mailAddr)) return false;
-        if (state.activeFilter === 'missingProp' && !isPlaceholderValue(row.propAddr)) return false;
-        if (state.activeFilter === 'missingOwed' && !isPlaceholderValue(row.owed, true)) return false;
-        if (!q) return true;
-        return [row.parcel, row.owner, row.propAddr, row.mailAddr, row.notes].some(v => String(v || '').toLowerCase().includes(q));
-      });
-      if (state.autoSort) rows.sort((a, b) => (a.meta.tier - b.meta.tier) || (b.meta.score - a.meta.score) || (b.row.owed - a.row.owed));
-      return rows;
-    }
-
-    function renderTable() {
-      const all = state.leads.map(r => ({ row: r, meta: classifyRow(r) }));
-      const t1 = all.filter(x => x.meta.tier === 1).length;
-      const t2 = all.filter(x => x.meta.tier === 2).length;
-      const t3 = all.filter(x => x.meta.tier === 3).length;
-      const missAssessed = all.filter(x => isPlaceholderValue(x.row.assessed, true)).length;
-      const missMail = all.filter(x => isPlaceholderValue(x.row.mailAddr)).length;
-      const missProp = all.filter(x => isPlaceholderValue(x.row.propAddr)).length;
-      const missOwed = all.filter(x => isPlaceholderValue(x.row.owed, true)).length;
-      const readyCount = all.filter(x => state.mode === 'strict' ? x.meta.strictReady : x.meta.draftReady).length;
-
-      document.getElementById('readyCounterBadge').textContent = `${readyCount} Ready · ${state.leads.length} Total`;
-      document.getElementById('lookupQueueCounter').textContent = `${all.filter(x => x.meta.missing.length).length} row(s) in lookup queue`;
-      document.getElementById('locatorBannerText').textContent = `${missAssessed} missing Assessed · ${missMail} Pending Mailing · ${missProp} missing Prop Addr · ${missOwed} missing Owed`;
-      document.getElementById('takeawayNote').textContent = `${state.leads.length} parcels in IndexedDB (${t1} T1, ${t2} T2, ${t3} T3). ${readyCount} ${state.mode === 'strict' ? 'Strict' : 'Draft'} Ready.`;
-
-      const qBtn = document.getElementById('exportQuarantineBtn');
-      document.getElementById('quarantineCountBadge').textContent = String(state.quarantine.length);
-      qBtn.classList.toggle('hidden', state.quarantine.length === 0);
-
-      const pills = [
-        ['all', `All Rows (${state.leads.length})`],
-        ['tier1', `Tier 1: Entity/LLC (${t1})`],
-        ['tier2', `Tier 2: Trust/Estate (${t2})`],
-        ['tier3', `Tier 3: Absentee (${t3})`],
-        ['missingAssessed', `Missing Assessed (${missAssessed})`],
-        ['missingMailing', `Missing Mailing (${missMail})`],
-        ['missingProp', `Missing Prop Addr (${missProp})`],
-        ['missingOwed', `Missing Owed (${missOwed})`]
-      ];
-      document.getElementById('filterPills').innerHTML = pills.map(([id, l]) => `<button type="button" data-filter="${id}" class="px-3 py-1 rounded-full text-xs font-bold border ${state.activeFilter === id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700'}">${l}</button>`).join('');
-      document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => { state.activeFilter = btn.dataset.filter; state.page = 1; renderPresets(); renderTable(); }));
-
-      const filtered = getFilteredSortedRows();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
-      state.page = Math.min(state.page, totalPages);
-      const pageItems = filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
-
-      const tbody = document.getElementById('leadsTableBody');
-      if (!pageItems.length) {
-        tbody.innerHTML = `<tr><td colspan="16" class="p-6 text-center text-slate-500">No leads match current filter.</td></tr>`;
-      } else {
-        tbody.innerHTML = pageItems.map(({ row, meta }) => {
-          const diff = getDiffInfo(row);
-          const urls = buildLookupUrls(row);
-          const isSample = Boolean(row.selectedSample || row.isSample);
-          const isVerified = Boolean(row.camaVerified || row.verified);
-          const sampleCls = isSample ? 'bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/50' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700';
-          const camaCls = isVerified ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/40';
-          const provKeys = Object.keys(row.provenance || {});
-          const provNote = provKeys.length ? ` · Merged: ${provKeys.join(',')}` : '';
-
-          return `
-            <tr class="${meta.tierClass} hover:bg-indigo-500/5 transition">
-              <td class="px-2 py-2"><input type="checkbox" class="row-sel" data-parcel="${escapeHtml(row.parcel)}" ${state.selectedParcels.has(row.parcel) ? 'checked' : ''} /></td>
-              <td class="px-2 py-2 font-mono font-bold">${meta.score}</td>
-              <td class="px-2 py-2 whitespace-nowrap font-bold">${escapeHtml(meta.tierLabel)}</td>
-              <td class="px-2 py-2 whitespace-nowrap">
-                <div class="flex items-center gap-1">
-                  <button type="button" data-toggle-sample="${escapeHtml(row.parcel)}" class="px-2 py-1 rounded-full border text-[10px] font-bold ${sampleCls}">${isSample ? '★ Sample' : '+ Sample'}</button>
-                  <button type="button" data-toggle-cama="${escapeHtml(row.parcel)}" class="px-2 py-1 rounded-full border text-[10px] font-bold ${camaCls}">${isVerified ? 'CAMA ✓' : 'Unverified'}</button>
-                </div>
-              </td>
-              <td class="px-2 py-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${meta.gateCls}">${meta.gateLabel}</span></td>
-              <td class="px-2 py-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${diff.cls}" title="${escapeHtml(diff.detail)}">${diff.tag}</span></td>
-              <td class="px-2 py-2 font-mono font-bold whitespace-nowrap">${escapeHtml(row.parcel)}</td>
-              <td class="px-2 py-2"><input type="text" data-field="owner" data-parcel="${escapeHtml(row.parcel)}" value="${escapeHtml(row.owner)}" class="row-edit w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80" /></td>
-              <td class="px-2 py-2"><input type="text" data-field="propAddr" data-parcel="${escapeHtml(row.parcel)}" value="${escapeHtml(row.propAddr)}" class="row-edit w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80" /></td>
-              <td class="px-2 py-2"><input type="text" data-field="mailAddr" data-parcel="${escapeHtml(row.parcel)}" value="${escapeHtml(row.mailAddr)}" class="row-edit w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80" /></td>
-              <td class="px-2 py-2"><input type="number" step="0.01" data-field="owed" data-parcel="${escapeHtml(row.parcel)}" value="${row.owed}" class="row-edit w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 font-mono" /></td>
-              <td class="px-2 py-2"><input type="number" step="1" data-field="assessed" data-parcel="${escapeHtml(row.parcel)}" value="${row.assessed}" class="row-edit w-24 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 font-mono" /></td>
-              <td class="px-2 py-2 font-mono font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">$${meta.estEquity.toLocaleString()}</td>
-              <td class="px-2 py-2"><input type="text" data-field="notes" data-parcel="${escapeHtml(row.parcel)}" value="${escapeHtml(row.notes)}" class="row-edit w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80" /></td>
-              <td class="px-2 py-2"><button type="button" data-del-row="${escapeHtml(row.parcel)}" class="px-2 py-0.5 rounded bg-rose-600/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white font-bold">✕</button></td>
-              <td class="px-2 py-2 space-y-1">
-                <div class="text-[10px]">
-                  ${meta.missing.length ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 font-semibold">${escapeHtml(meta.missing.join(', '))}</span>` : `<span class="text-emerald-600 font-bold">Complete</span>`}
-                  <span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold">${escapeHtml(urls.sourceBadge)}</span>
-                  <span class="text-slate-400">${escapeHtml(provNote)}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-1 text-[10px]">
-                  <a href="${urls.tax}" target="_blank" rel="noopener noreferrer" data-copy-parcel="${escapeHtml(row.parcel)}" class="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-bold">Tax</a>
-                  <a href="${urls.assessor}" target="_blank" rel="noopener noreferrer" data-copy-parcel="${escapeHtml(row.parcel)}" class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">Assessor</a>
-                  <a href="${urls.map}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-sky-600 text-white font-bold">Map</a>
-                  <a href="${urls.mail}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-amber-600 text-white font-bold">Mail</a>
-                  <button type="button" data-override-parcel="${escapeHtml(row.parcel)}" class="px-1.5 py-0.5 rounded border border-indigo-400/60 text-indigo-700 dark:text-indigo-300 font-bold">URL</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
+          req.onerror = () => reject(req.error);
+        });
       }
 
-      tbody.querySelectorAll('.row-edit').forEach(inp => {
-        const commit = async () => {
-          const row = state.leads.find(r => r.parcel === inp.dataset.parcel);
-          if (!row) return;
-          const f = inp.dataset.field;
-          row[f] = (f === 'owed' || f === 'assessed') ? (Number(inp.value) || 0) : inp.value.trim();
-          Object.assign(row, normalizeRow(row));
-          await idbPutLeads([row]);
-          renderTable();
-          showToast(`Saved ${row.parcel}`);
-        };
-        inp.addEventListener('change', commit);
-        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
-      });
-
-      tbody.querySelectorAll('.row-sel').forEach(cb => cb.addEventListener('change', () => {
-        if (cb.checked) state.selectedParcels.add(cb.dataset.parcel); else state.selectedParcels.delete(cb.dataset.parcel);
-        syncBulkBar();
-      }));
-
-      tbody.querySelectorAll('[data-toggle-sample]').forEach(btn => btn.addEventListener('click', async () => {
-        const row = state.leads.find(r => r.parcel === btn.dataset.toggleSample);
-        if (!row) return;
-        const next = !row.selectedSample;
-        row.selectedSample = next; row.isSample = next;
-        await idbPutLeads([row]); renderTable();
-      }));
-
-      tbody.querySelectorAll('[data-toggle-cama]').forEach(btn => btn.addEventListener('click', async () => {
-        const row = state.leads.find(r => r.parcel === btn.dataset.toggleCama);
-        if (!row) return;
-        const next = !row.verified;
-        row.verified = next; row.camaVerified = next;
-        await idbPutLeads([row]); renderTable();
-      }));
-
-      tbody.querySelectorAll('[data-del-row]').forEach(btn => btn.addEventListener('click', async () => {
-        const p = btn.dataset.delRow;
-        undoSnapshot = state.leads.map(r => ({ ...r }));
-        state.leads = state.leads.filter(r => r.parcel !== p);
-        state.selectedParcels.delete(p);
-        await idbDeleteLeads([p]); renderTable();
-        showToast(`Deleted ${p}`, true);
-      }));
-
-      tbody.querySelectorAll('[data-copy-parcel]').forEach(a => a.addEventListener('click', () => {
-        copyTextSafe(a.dataset.copyParcel);
-        showToast(`Copied Parcel ${a.dataset.copyParcel}`);
-      }));
-
-      tbody.querySelectorAll('[data-override-parcel]').forEach(btn => btn.addEventListener('click', () => {
-        const row = state.leads.find(r => r.parcel === btn.dataset.overrideParcel);
-        if (!row) return;
-        state.activeOverrideParcel = row.parcel;
-        document.getElementById('rowOverrideSubtitle').textContent = `${row.parcel} · ${row.county}, ${row.state}`;
-        document.getElementById('rowOverrideUrlInput').value = row.portalOverride || '';
-        document.getElementById('rowOverrideModal').classList.remove('hidden');
-      }));
-
-      document.getElementById('pageInfo').textContent = `Page ${state.page} of ${totalPages} (${filtered.length} filtered)`;
-      document.getElementById('prevPageBtn').disabled = state.page <= 1;
-      document.getElementById('nextPageBtn').disabled = state.page >= totalPages;
-      syncBulkBar(); renderWorkflowViews(); updateStorageMeter();
-    }
-
-    function syncBulkBar() {
-      const bar = document.getElementById('bulkActionBar');
-      bar.classList.toggle('hidden', state.selectedParcels.size === 0);
-      document.getElementById('bulkSelectedCount').textContent = `${state.selectedParcels.size} selected`;
-    }
-
-    function renderWorkflowViews() {
-      const pct = Math.min(100, Math.round((state.salesTotal / 3000) * 100));
-      document.getElementById('paceLabel').textContent = `$${state.salesTotal.toLocaleString()} / $3,000 mo (${pct}%)`;
-      document.getElementById('paceBar').style.width = `${pct}%`;
-
-      const picked = state.leads.filter(r => r.selectedSample);
-      const sampleRows = (picked.length ? picked : getFilteredSortedRows().slice(0, 10).map(x => x.row)).slice(0, 10);
-      document.getElementById('samplePreviewBox').textContent =
-        `Beta Sample (${normalizeJurisdictionName(state.county)}, ${state.stateCode} · As-of ${state.pullDate})\n` +
-        sampleRows.map((r, i) => `${i + 1}. ${r.parcel} | ${r.owner} | Owed $${r.owed} | Mail: ${r.mailAddr}`).join('\n');
-
-      const tCount = state.testimonials.length;
-      document.getElementById('testimonialUnlockStatus').textContent = tCount >= 3 ? `${tCount} / 3 Testimonials Logged — Tier 1 UNLOCKED ✓` : `${tCount} / 3 Testimonials Logged — Tier 1 Locked`;
-      document.getElementById('testimonialsList').innerHTML = state.testimonials.map((t, i) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs flex justify-between"><span><strong>${escapeHtml(t.buyer)}</strong> (${escapeHtml(t.county)}): "${escapeHtml(t.quote)}"</span><button type="button" data-del-test="${i}" class="text-rose-500 font-bold">✕</button></div>`).join('');
-      document.querySelectorAll('[data-del-test]').forEach(b => b.addEventListener('click', async () => { state.testimonials.splice(Number(b.dataset.delTest), 1); await idbSetMeta('testimonials', state.testimonials); renderWorkflowViews(); }));
-
-      const t1Count = state.leads.filter(r => classifyRow(r).tier === 1).length;
-      document.getElementById('hooksOutput').value = `1) ${normalizeJurisdictionName(state.county)}, ${state.stateCode} (${state.pullDate}): ${t1Count} T1 entity/LLC parcels.\n2) Free sample ready — verify directly against the county portal.\n3) 3 honest tester replies unlock full Tier 1 priority exports.`;
-      document.getElementById('disclosureText').value = state.disclosureText;
-
-      const calEv = evaluateCalendarWindow(state.stateCode, state.county, state.radarMonth);
-      const unverifiedCnt = state.leads.filter(r => !r.verified).length;
-      document.getElementById('handoffDmBox').value =
-        `VERIFIED FACTS: ${normalizeJurisdictionName(state.county)}, ${state.stateCode} · Pull Date ${state.pullDate} · ${state.leads.length} rows (${unverifiedCnt} unverified CAMA).\n` +
-        `CALENDAR ESTIMATE: ${calEv.status} (${calEv.detail}) — verify treasurer dates independently.\n` +
-        `PORTAL: ${getCountyUrlEntry(state.stateCode, state.county).portalUrl}\n` +
-        `${state.disclosureText}`;
-      document.getElementById('crmList').innerHTML = state.crm.map((c, i) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs flex justify-between"><span><strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.batch)} · <strong>$${Number(c.amount || 0).toFixed(2)}</strong></span><button type="button" data-del-crm="${i}" class="text-rose-500 font-bold">✕</button></div>`).join('');
-      document.querySelectorAll('[data-del-crm]').forEach(b => b.addEventListener('click', async () => { state.crm.splice(Number(b.dataset.delCrm), 1); await idbSetMeta('crm', state.crm); renderWorkflowViews(); }));
-    }
-
-    // =========================================================================
-    // SECTION 3 & 5: CHUNKED CSV + QUARANTINE + LOCKED SCHEMA EXPORT
-    // =========================================================================
-    const HEADER_ALIASES = {
-      parcel: ['parcel','apn','parcel_id','pin','acct','account'],
-      owner: ['owner','owner_name','taxpayer','name'],
-      propAddr: ['property_address','prop_addr','situs','site_address','address'],
-      mailAddr: ['mailing_address','mail_addr','mail','owner_address'],
-      owed: ['owed','tax_due','delinquent','amount_due','balance'],
-      assessed: ['assessed','assessed_value','market_value','appraised'],
-      notes: ['notes','memo','remark']
-    };
-
-    function parseCsvLine(line) {
-      const out = []; let cur = '', inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') { inQ = !inQ; continue; }
-        if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; continue; }
-        cur += ch;
+      function idbAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
       }
-      out.push(cur.trim());
-      return out;
-    }
 
-    function mapHeaderIndices(cols) {
-      const idx = { parcel: 0, owner: 1, propAddr: 2, mailAddr: 3, owed: 4, assessed: 5, notes: 6 };
-      const normCols = cols.map(c => c.replace(/^\uFEFF/, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
-      const matched = normCols.some(c => Object.values(HEADER_ALIASES).flat().includes(c));
-      if (!matched) return { hasHeader: false, idx };
-      for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
-        const found = normCols.findIndex(c => aliases.includes(c));
-        if (found !== -1) idx[field] = found;
+      function idbPutMany(storeName, items) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, "readwrite");
+          const store = tx.objectStore(storeName);
+          for (const item of items) store.put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
       }
-      return { hasHeader: true, idx };
-    }
 
-    function parseCsvBatch(text, existingMap) {
-      const lines = text.split(/\r?\n/).filter(l => l.trim());
-      if (!lines.length) return [];
-      const { hasHeader, idx } = mapHeaderIndices(parseCsvLine(lines[0]));
-      const out = [];
-      for (let i = hasHeader ? 1 : 0; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
-        const parcel = String(cols[idx.parcel] ?? '').replace(/^\uFEFF/, '').trim();
-        if (!parcel || cols.length < 2) {
-          state.quarantine.push({ line: i + 1, reason: 'Missing parcel or shifted columns', raw: lines[i] });
-          continue;
+      function parseNum(v) {
+        const n = Number(String(v || "").replace(/[^0-9.-]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function splitRow(line) {
+        if (line.includes("|")) return line.split("|").map((s) => s.trim());
+        if (line.includes("\t")) return line.split("\t").map((s) => s.trim());
+        return line.split(",").map((s) => s.trim().replace(/^"|"$/g, ""));
+      }
+
+      function parseRows(rawText, state, county, pullDate) {
+        const lines = String(rawText || "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const out = [];
+        for (const line of lines) {
+          if (/^parcel\s*(\||,|\t)/i.test(line)) continue;
+          const cols = splitRow(line);
+          const parcel = (cols[0] || "").trim();
+          if (!parcel) continue;
+          const normState = String(state || "NE").trim().toUpperCase();
+          const normCounty = String(county || "Sarpy County").trim();
+          out.push({
+            key: `${normState}|${normCounty.toLowerCase()}|${parcel.toLowerCase()}`,
+            state: normState,
+            county: normCounty,
+            parcel,
+            owner: cols[1] || "Unknown Owner",
+            propertyAddress: cols[2] || "",
+            mailingAddress: cols[3] || "",
+            taxOwed: parseNum(cols[4]),
+            assessedValue: parseNum(cols[5]),
+            pullDate: pullDate || new Date().toISOString().slice(0, 10)
+          });
         }
-        const incoming = normalizeRow({
-          parcel,
-          owner: cols[idx.owner] ?? '',
-          propAddr: cols[idx.propAddr] ?? '',
-          mailAddr: cols[idx.mailAddr] ?? 'Pending Lookup',
-          owed: cols[idx.owed] ?? 0,
-          assessed: cols[idx.assessed] ?? 0,
-          notes: cols[idx.notes] ?? '',
-          state: state.stateCode,
-          county: state.county
+        return out;
+      }
+
+      function toCsv(rows) {
+        const header = ["state","county","parcel","owner","property_address","mailing_address","tax_owed","assessed_value","pull_date"];
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        return [header.join(","), ...rows.map((r) => [
+          r.state, r.county, r.parcel, r.owner, r.propertyAddress, r.mailingAddress, r.taxOwed, r.assessedValue, r.pullDate
+        ].map(esc).join(","))].join("\n");
+      }
+
+      function filteredLeads() {
+        const q = ($("filterInp")?.value || "").trim().toLowerCase();
+        const minOwed = parseNum($("minOwedInp")?.value || 0);
+        return leads.filter((r) => {
+          const hit = !q || [r.parcel, r.owner, r.county, r.propertyAddress].join(" ").toLowerCase().includes(q);
+          return hit && r.taxOwed >= minOwed;
         });
-        const prev = existingMap.get(parcel);
-        if (prev) {
-          const prov = { ...(prev.provenance || {}) };
-          if (prev.verified && isPlaceholderValue(incoming.owner)) { incoming.owner = prev.owner; prov.owner = 'kept_verified'; }
-          if (prev.verified && isPlaceholderValue(incoming.mailAddr)) { incoming.mailAddr = prev.mailAddr; prov.mailAddr = 'kept_verified'; }
-          if (prev.verified && isPlaceholderValue(incoming.assessed, true)) { incoming.assessed = prev.assessed; prov.assessed = 'kept_verified'; }
-          incoming.verified = prev.verified; incoming.camaVerified = prev.verified;
-          incoming.selectedSample = prev.selectedSample; incoming.isSample = prev.selectedSample;
-          incoming.provenance = prov;
+      }
+
+      function render() {
+        const rows = filteredLeads();
+        $("leadTbody").innerHTML = rows.map((r) => `
+          <tr>
+            <td>${r.state}</td>
+            <td>${r.county}</td>
+            <td>${r.parcel}</td>
+            <td>${r.owner}</td>
+            <td>${r.propertyAddress}</td>
+            <td>${r.mailingAddress}</td>
+            <td>$${r.taxOwed.toLocaleString()}</td>
+            <td>$${r.assessedValue.toLocaleString()}</td>
+            <td>${r.pullDate}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="9" class="muted">No leads loaded yet.</td></tr>`;
+
+        const totalOwed = leads.reduce((sum, r) => sum + parseNum(r.taxOwed), 0);
+        $("mTotal").textContent = String(leads.length);
+        $("mOwed").textContent = `$${totalOwed.toLocaleString()}`;
+        $("mSnaps").textContent = String(snapshots.length);
+        const pace = Math.min(100, Math.round((leads.length / 50) * 100));
+        $("mPace").textContent = `${pace}%`;
+
+        $("csvPreview").value = toCsv(leads);
+        $("snapList").innerHTML = snapshots.length
+          ? snapshots.slice().reverse().map((s) => `<div>#${s.id} • ${s.createdAt} • ${s.count} leads • $${Number(s.totalOwed || 0).toLocaleString()}</div>`).join("")
+          : "No snapshots saved yet.";
+      }
+
+      function isTypingTarget(el) {
+        return el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.tagName === "SELECT" || el.isContentEditable);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          if (isTypingTarget(document.activeElement)) return;
+          e.preventDefault();
+          $("filterInp")?.focus();
         }
-        existingMap.set(parcel, incoming);
-        out.push(incoming);
-      }
-      return out;
-    }
-
-    async function importCsvFileChunked(file) {
-      const CHUNK = 2 * 1024 * 1024, FLUSH = 5000;
-      const wrap = document.getElementById('importProgressWrap'), bar = document.getElementById('importProgressBar'), txt = document.getElementById('importProgressText'), pctEl = document.getElementById('importProgressPct');
-      wrap.classList.remove('hidden');
-      const map = new Map(state.leads.map(r => [r.parcel, r]));
-      let offset = 0, leftover = '', batch = [], count = 0;
-
-      while (offset < file.size) {
-        const text = (await file.slice(offset, offset + CHUNK).text()).replace(/^\uFEFF/, '');
-        const lines = (leftover + text).split(/\r?\n/);
-        leftover = lines.pop() || '';
-        batch.push(...parseCsvBatch(lines.join('\n'), map));
-        if (batch.length >= FLUSH) { await idbPutLeads(batch); count += batch.length; batch = []; }
-        offset += CHUNK;
-        const pct = Math.min(100, Math.round((offset / file.size) * 100));
-        bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`; txt.textContent = `Imported ~${count + batch.length} rows…`;
-      }
-      if (leftover.trim()) batch.push(...parseCsvBatch(leftover, map));
-      if (batch.length) { await idbPutLeads(batch); count += batch.length; }
-      state.leads = await idbGetAllLeads();
-      renderTable();
-      showToast(`Imported ${count} rows (${state.quarantine.length} quarantined)`);
-      setTimeout(() => wrap.classList.add('hidden'), 1200);
-    }
-
-    function exportCsv(mode) {
-      let rows = getFilteredSortedRows().map(x => x.row);
-      const allowStale = document.getElementById('allowStaleStrictExport')?.checked;
-      if (mode === 'ready') rows = rows.filter(r => (state.mode === 'strict' ? classifyRow(r).strictReady : classifyRow(r).draftReady) && (allowStale || !isRowStale(r)));
-      if (mode === 'tier1') rows = rows.filter(r => classifyRow(r).tier === 1);
-      if (mode === 'sample') rows = state.leads.filter(r => r.selectedSample);
-
-      const hasStale = rows.some(isRowStale);
-      const hasUnverified = rows.some(r => !r.verified);
-      const flags = [];
-      if (hasStale) flags.push('STALE');
-      if (hasUnverified) flags.push('UNVERIFIED');
-
-      const headers = ['STATE','COUNTY','PULL_DATE','PARCEL','OWNER','PROPERTY_ADDRESS','MAILING_ADDRESS','OWED','ASSESSED','EST_EQUITY','TIER','CAMA_VERIFIED','NOTES'];
-      const lines = [headers.join(',')];
-      rows.forEach(r => {
-        const m = classifyRow(r);
-        lines.push([r.state, r.county, state.pullDate, r.parcel, r.owner, r.propAddr, r.mailAddr, r.owed, r.assessed, m.estEquity, m.tierLabel, r.verified ? 'YES' : 'NO', r.notes]
-          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
-      });
-      lines.push(`# MANIFEST: asOf=${state.pullDate} | jurisdiction=${state.stateCode}|${normalizeJurisdictionName(state.county)} | rows=${rows.length} | flags=${flags.join('+') || 'CLEAN'}`);
-
-      const suffix = flags.length ? `_${flags.join('_')}` : '';
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `tax_leads_${state.stateCode}_${mode}_${state.pullDate}${suffix}.csv`; a.click();
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${rows.length} rows${suffix}`);
-    }
-
-    // =========================================================================
-    // EVENT WIRING & INIT
-    // =========================================================================
-    function wireEvents() {
-      const themeBtn = document.getElementById('themeToggleBtn');
-      const syncTheme = () => { themeBtn.textContent = document.documentElement.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode'; };
-      syncTheme();
-      themeBtn.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        lsSet('tle_v7_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-        syncTheme();
+        if (e.altKey && e.key.toLowerCase() === "n") {
+          if (isTypingTarget(document.activeElement)) return;
+          e.preventDefault();
+          $("pasteBox")?.focus();
+        }
       });
 
-      // Mobile More Drawer
-      document.getElementById('mobileMoreBtn').addEventListener('click', () => document.getElementById('mobileMoreDrawer').classList.toggle('hidden'));
-      const doExportJson = () => {
-        const payload = { version: '7.0', stateCode: state.stateCode, county: state.county, countyUrls: state.countyUrls, pullDate: state.pullDate, weather: state.weather, presets: state.presets, testimonials: state.testimonials, crm: state.crm, baselineMap: state.baselineMap, baselineMeta: state.baselineMeta, leads: state.leads };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `tax_lead_engine_v7_backup_${state.pullDate}.json`; a.click(); URL.revokeObjectURL(url);
-      };
-      document.getElementById('exportJsonBtnTop').addEventListener('click', doExportJson);
-      document.getElementById('mobileExportJsonBtn').addEventListener('click', doExportJson);
-      document.getElementById('printBtn').addEventListener('click', () => window.print());
-      document.getElementById('mobilePrintBtn').addEventListener('click', () => window.print());
-
-      // Weather GPS + offline editor
-      document.getElementById('geoWeatherBtn').addEventListener('click', () => {
-        if (!navigator.geolocation) { showToast('Geolocation unavailable — using offline cache'); return; }
-        navigator.geolocation.getCurrentPosition(
-          pos => fetchOpenMeteoWeather(pos.coords.latitude, pos.coords.longitude).catch(() => showToast('Offline — keeping cached weather')),
-          () => showToast('Location denied/timed out — keeping cached weather'),
-          { timeout: 8000 }
-        );
-      });
-      document.getElementById('toggleWeatherEditBtn').addEventListener('click', () => {
-        document.getElementById('weatherLocInput').value = state.weather.location;
-        document.getElementById('weatherTempInput').value = state.weather.temp;
-        document.getElementById('weatherCondInput').value = state.weather.condition;
-        document.getElementById('weatherWindInput').value = state.weather.wind;
-        document.getElementById('weatherEditorPanel').classList.toggle('hidden');
-      });
-      document.getElementById('saveWeatherBtn').addEventListener('click', async () => {
-        state.weather = {
-          location: document.getElementById('weatherLocInput').value.trim() || 'Bellevue, NE',
-          temp: document.getElementById('weatherTempInput').value.trim() || '25°F',
-          condition: document.getElementById('weatherCondInput').value.trim() || 'Light showers snow',
-          wind: document.getElementById('weatherWindInput').value.trim() || '17 mph NW',
-          source: 'Manual'
-        };
-        await idbSetMeta('weather', state.weather);
-        renderWeatherBadge();
-        document.getElementById('weatherEditorPanel').classList.add('hidden');
-      });
-
-      // State & County
-      document.getElementById('stateSelect').addEventListener('change', async e => {
-        state.stateCode = e.target.value; state.county = getCountiesForState(state.stateCode)[0];
-        rebuildCountyDropdown(state.stateCode, state.county); syncCountyUrlEditorUI();
-        await idbSetMeta('stateCode', state.stateCode); await idbSetMeta('county', state.county);
-        renderPresets(); renderTable();
-      });
-      document.getElementById('countySelect').addEventListener('change', async e => {
-        if (e.target.value === '__CUSTOM__') { document.getElementById('countyCustomInput').classList.remove('hidden'); document.getElementById('countyCustomInput').focus(); return; }
-        state.county = normalizeJurisdictionName(e.target.value);
-        rebuildCountyDropdown(state.stateCode, state.county); syncCountyUrlEditorUI();
-        await idbSetMeta('county', state.county); renderPresets(); renderTable();
-      });
-      document.getElementById('countyCustomInput').addEventListener('change', async e => {
-        const norm = normalizeJurisdictionName(e.target.value);
-        if (!norm) return;
-        state.county = norm; rebuildCountyDropdown(state.stateCode, state.county); syncCountyUrlEditorUI();
-        await idbSetMeta('county', state.county); renderPresets(); renderTable();
-      });
-
-      // County URL overrides + Reset to Default
-      document.getElementById('toggleCountyUrlEditorBtn').addEventListener('click', () => { document.getElementById('countyUrlEditorPanel').classList.toggle('hidden'); syncCountyUrlEditorUI(); });
-      const saveCountyUrls = async () => {
-        const key = `${state.stateCode}|${normalizeJurisdictionName(state.county)}`;
-        const portalUrl = sanitizeHttpUrl(document.getElementById('portalUrlInput').value, '');
-        const taxUrl = sanitizeHttpUrl(document.getElementById('countyTaxUrlInput').value, '');
-        const assessorUrl = sanitizeHttpUrl(document.getElementById('countyAssessorUrlInput').value, '');
-        const mapUrl = sanitizeHttpUrl(document.getElementById('countyMapUrlInput').value, '');
-        const mailUrl = sanitizeHttpUrl(document.getElementById('countyMailUrlInput').value, '');
-        if (!portalUrl || !taxUrl || !assessorUrl || !mapUrl || !mailUrl) { showToast('Invalid http(s) URL rejected'); syncCountyUrlEditorUI(); return; }
-        state.countyUrls[key] = { portalUrl, taxUrl, assessorUrl, mapUrl, mailUrl, asOf: new Date().toISOString().slice(0, 10) };
-        await idbSetMeta('countyUrls', state.countyUrls); syncCountyUrlEditorUI(); renderTable(); showToast(`Saved ${key} URLs`);
-      };
-      ['portalUrlInput','countyTaxUrlInput','countyAssessorUrlInput','countyMapUrlInput','countyMailUrlInput'].forEach(id => document.getElementById(id).addEventListener('change', saveCountyUrls));
-      document.getElementById('autoFillCountyUrlsBtn').addEventListener('click', async () => {
-        const key = `${state.stateCode}|${normalizeJurisdictionName(state.county)}`;
-        delete state.countyUrls[key]; await idbSetMeta('countyUrls', state.countyUrls); syncCountyUrlEditorUI(); renderTable();
-      });
-      document.getElementById('resetCountyUrlsBtn').addEventListener('click', async () => {
-        const key = `${state.stateCode}|${normalizeJurisdictionName(state.county)}`;
-        delete state.countyUrls[key]; await idbSetMeta('countyUrls', state.countyUrls); syncCountyUrlEditorUI(); renderTable(); showToast(`Reset ${key} to default`);
-      });
-
-      // Row override modal
-      document.getElementById('closeRowOverrideBtn').addEventListener('click', () => document.getElementById('rowOverrideModal').classList.add('hidden'));
-      document.getElementById('saveRowOverrideBtn').addEventListener('click', async () => {
-        const row = state.leads.find(r => r.parcel === state.activeOverrideParcel);
-        if (!row) return;
-        const raw = document.getElementById('rowOverrideUrlInput').value.trim();
-        if (raw && !sanitizeHttpUrl(raw, '')) { showToast('Invalid URL'); return; }
-        row.portalOverride = raw; await idbPutLeads([row]);
-        document.getElementById('rowOverrideModal').classList.add('hidden'); renderTable();
-      });
-      document.getElementById('clearRowOverrideBtn').addEventListener('click', async () => {
-        const row = state.leads.find(r => r.parcel === state.activeOverrideParcel);
-        if (!row) return;
-        row.portalOverride = ''; await idbPutLeads([row]);
-        document.getElementById('rowOverrideModal').classList.add('hidden'); renderTable();
-      });
-
-      // Snapshot diff baseline with stamp
-      document.getElementById('saveSnapshotBtn').addEventListener('click', async () => {
-        const normCounty = normalizeJurisdictionName(state.county);
-        const map = {};
-        state.leads.forEach(r => { map[r.parcel] = { owner: r.owner, mailAddr: r.mailAddr, owed: r.owed, assessed: r.assessed }; });
-        state.baselineMap = map;
-        state.baselineMeta = { key: `${state.stateCode}|${normCounty}`, stateCode: state.stateCode, county: normCounty, count: state.leads.length, date: state.pullDate };
-        document.getElementById('baselineBadge').textContent = `${state.stateCode} · ${normCounty} · ${state.leads.length} rows · ${state.pullDate}`;
-        await idbSetMeta('baselineMap', map); await idbSetMeta('baselineMeta', state.baselineMeta);
-        renderBaselineMismatch(); renderTable(); showToast('Saved stamped snapshot baseline');
-      });
-
-      // Presets export/import
-      const exportPresets = () => {
-        const blob = new Blob([JSON.stringify(state.presets, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'tax_lead_presets.json'; a.click(); URL.revokeObjectURL(url);
-      };
-      const importPresets = async e => {
-        const file = e.target.files[0]; if (!file) return;
-        try {
-          const arr = JSON.parse(await file.text());
-          if (!Array.isArray(arr)) throw new Error();
-          state.presets = arr; await idbSetMeta('presets', state.presets); renderPresets(); showToast('Imported presets');
-        } catch { showToast('Invalid presets JSON'); }
-      };
-      document.getElementById('exportPresetsBtn').addEventListener('click', exportPresets);
-      document.getElementById('mobileExportPresetsBtn').addEventListener('click', exportPresets);
-      document.getElementById('importPresetsInput').addEventListener('change', importPresets);
-      document.getElementById('mobileImportPresetsInput').addEventListener('change', importPresets);
-
-      document.getElementById('addPresetBtn').addEventListener('click', async () => {
-        const name = document.getElementById('newPresetName').value.trim();
-        if (!name) return;
-        state.presets.push({ id: `custom-${Date.now()}`, name, stateCode: state.stateCode, county: state.county, filter: state.activeFilter });
-        document.getElementById('newPresetName').value = '';
-        await idbSetMeta('presets', state.presets); renderPresets();
-      });
-
-      // JSON backup import
-      document.getElementById('importJsonInput').addEventListener('change', async e => {
-        const file = e.target.files[0]; if (!file) return;
-        try {
-          const d = JSON.parse(await file.text());
-          if (!Array.isArray(d.leads)) throw new Error();
-          state.leads = d.leads.map(normalizeRow);
-          if (d.stateCode) state.stateCode = d.stateCode;
-          if (d.county) state.county = normalizeJurisdictionName(d.county);
-          if (d.countyUrls) state.countyUrls = d.countyUrls;
-          if (d.baselineMap) state.baselineMap = d.baselineMap;
-          if (d.baselineMeta) state.baselineMeta = d.baselineMeta;
-          await idbClearAndReplaceLeads(state.leads);
-          populateStateCountyDropdowns(state.stateCode, state.county); syncCountyUrlEditorUI(); renderTable();
-          showToast(`Restored ${state.leads.length} leads`);
-        } catch { showToast('Invalid backup JSON'); }
-      });
-
-      // CSV & Quarantine
-      const drop = document.getElementById('csvDropZone'), csvIn = document.getElementById('csvFileInput');
-      drop.addEventListener('click', () => csvIn.click());
-      drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('border-indigo-500'); });
-      drop.addEventListener('dragleave', () => drop.classList.remove('border-indigo-500'));
-      drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('border-indigo-500'); if (e.dataTransfer.files[0]) importCsvFileChunked(e.dataTransfer.files[0]); });
-      csvIn.addEventListener('change', e => { if (e.target.files[0]) importCsvFileChunked(e.target.files[0]); });
-
-      document.getElementById('exportQuarantineBtn').addEventListener('click', () => {
-        const lines = ['LINE,REASON,RAW', ...state.quarantine.map(q => `${q.line},"${String(q.reason).replace(/"/g,'""')}","${String(q.raw).replace(/"/g,'""')}"`)];
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'quarantined_rows.csv'; a.click(); URL.revokeObjectURL(url);
-      });
-
-      document.getElementById('togglePasteBtn').addEventListener('click', () => document.getElementById('pasteCsvBox').classList.toggle('hidden'));
-      document.getElementById('importPastedCsvBtn').addEventListener('click', async () => {
-        const map = new Map(state.leads.map(r => [r.parcel, r]));
-        const rows = parseCsvBatch(document.getElementById('pasteCsvTextarea').value, map);
-        await idbPutLeads(rows); state.leads = await idbGetAllLeads(); renderTable(); showToast(`Imported ${rows.length} rows`);
-      });
-
-      document.getElementById('dedupeParcelsBtn').addEventListener('click', async () => {
-        undoSnapshot = state.leads.map(r => ({ ...r }));
-        const map = new Map();
-        state.leads.forEach(r => {
-          const prev = map.get(r.parcel);
-          if (!prev) { map.set(r.parcel, r); return; }
-          map.set(r.parcel, normalizeRow({ ...prev, owed: Math.max(prev.owed, r.owed), assessed: Math.max(prev.assessed, r.assessed), verified: prev.verified || r.verified, selectedSample: prev.selectedSample || r.selectedSample }));
+      document.querySelectorAll(".tabs button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
         });
-        state.leads = Array.from(map.values());
-        await idbClearAndReplaceLeads(state.leads); renderTable(); showToast('Merged duplicate parcels', true);
       });
 
-      document.getElementById('resetStarterBtn').addEventListener('click', async () => {
-        state.leads = STARTER_7.map(normalizeRow); state.selectedParcels.clear(); state.quarantine = [];
-        await idbClearAndReplaceLeads(state.leads); renderTable(); showToast('Reset to Starter 7');
+      $("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
       });
 
-      // Locator & Mode
-      document.getElementById('nextMissingLookupBtn').addEventListener('click', () => {
-        const t = state.leads.find(r => classifyRow(r).missing.length > 0);
-        if (!t) { showToast('Lookup queue empty'); return; }
-        copyTextSafe(t.parcel); window.open(buildLookupUrls(t).tax, '_blank', 'noopener,noreferrer');
-      });
-      document.getElementById('quickFixFirst3Btn').addEventListener('click', async () => {
-        undoSnapshot = state.leads.map(r => ({ ...r }));
-        const targets = state.leads.filter(r => isPlaceholderValue(r.mailAddr)).slice(0, 3);
-        targets.forEach(r => { r.mailAddr = r.propAddr || 'Verified County Mail'; });
-        await idbPutLeads(targets); renderTable(); showToast(`Updated ${targets.length} row(s)`, true);
+      $("loadStarterBtn").addEventListener("click", () => {
+        $("pasteBox").value = STARTER_ROWS.join("\n");
+        $("msgBox").textContent = "Loaded 7 Sarpy starter rows into the box. Click 'Organize & Merge Rows' to save.";
       });
 
-      document.getElementById('modeStrictBtn').addEventListener('click', async () => { state.mode = 'strict'; document.getElementById('modeStrictBtn').className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white'; document.getElementById('modeLenientBtn').className = 'px-2.5 py-1 rounded-md'; await idbSetMeta('mode', 'strict'); renderTable(); });
-      document.getElementById('modeLenientBtn').addEventListener('click', async () => { state.mode = 'lenient'; document.getElementById('modeLenientBtn').className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white'; document.getElementById('modeStrictBtn').className = 'px-2.5 py-1 rounded-md'; await idbSetMeta('mode', 'lenient'); renderTable(); });
-      document.getElementById('autoSortBtn').addEventListener('click', async () => { state.autoSort = !state.autoSort; document.getElementById('autoSortBtn').textContent = `Auto-Sort Priority: ${state.autoSort ? 'ON' : 'OFF'}`; await idbSetMeta('autoSort', state.autoSort); renderTable(); });
-
-      // Search & Pagination
-      document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; state.page = 1; renderTable(); });
-      document.getElementById('pageSizeSelect').addEventListener('change', e => { state.pageSize = Number(e.target.value) || 50; state.page = 1; renderTable(); });
-      document.getElementById('prevPageBtn').addEventListener('click', () => { state.page = Math.max(1, state.page - 1); renderTable(); });
-      document.getElementById('nextPageBtn').addEventListener('click', () => { state.page += 1; renderTable(); });
-
-      // Bulk actions + Undo
-      const snapshotForUndo = () => { undoSnapshot = state.leads.map(r => ({ ...r })); };
-      document.getElementById('toastUndoBtn').addEventListener('click', async () => {
-        if (!undoSnapshot) return;
-        state.leads = undoSnapshot; undoSnapshot = null;
-        await idbClearAndReplaceLeads(state.leads);
-        document.getElementById('toastBox').classList.add('hidden');
-        renderTable(); showToast('Undid last batch action');
+      $("organizeBtn").addEventListener("click", async () => {
+        const parsed = parseRows($("pasteBox").value, $("stateSel").value, $("countyInp").value, $("pullDateInp").value);
+        if (!parsed.length) {
+          $("msgBox").textContent = "No valid parcel rows found to merge.";
+          return;
+        }
+        const before = leads.length;
+        await idbPutMany("leads", parsed);
+        leads = await idbAll("leads");
+        render();
+        $("msgBox").textContent = `Merged ${parsed.length} row(s) into IndexedDB (total leads: ${before} → ${leads.length}, snapshots preserved).`;
       });
 
-      document.getElementById('selectPageCheckbox').addEventListener('change', e => {
-        getFilteredSortedRows().slice((state.page - 1) * state.pageSize, state.page * state.pageSize).forEach(({ row }) => {
-          if (e.target.checked) state.selectedParcels.add(row.parcel); else state.selectedParcels.delete(row.parcel);
-        });
-        renderTable();
+      $("clearPasteBtn").addEventListener("click", () => { $("pasteBox").value = ""; });
+
+      $("copyCsvBtn").addEventListener("click", async () => {
+        const parsed = parseRows($("pasteBox").value, $("stateSel").value, $("countyInp").value, $("pullDateInp").value);
+        const text = toCsv(parsed.length ? parsed : leads);
+        await navigator.clipboard?.writeText(text);
+        $("msgBox").textContent = "Copied CSV to clipboard.";
       });
 
-      document.getElementById('bulkVerifyBtn').addEventListener('click', async () => {
-        snapshotForUndo();
-        const rows = state.leads.filter(r => state.selectedParcels.has(r.parcel));
-        rows.forEach(r => { r.verified = true; r.camaVerified = true; });
-        await idbPutLeads(rows); renderTable(); showToast(`Verified ${rows.length} rows`, true);
-      });
-      document.getElementById('bulkAddSampleBtn').addEventListener('click', async () => {
-        snapshotForUndo();
-        const rows = state.leads.filter(r => state.selectedParcels.has(r.parcel));
-        rows.forEach(r => { r.selectedSample = true; r.isSample = true; });
-        await idbPutLeads(rows); renderTable(); showToast(`Added ${rows.length} to Sample`, true);
-      });
-      document.getElementById('bulkRemoveSampleBtn').addEventListener('click', async () => {
-        snapshotForUndo();
-        const rows = state.leads.filter(r => state.selectedParcels.has(r.parcel));
-        rows.forEach(r => { r.selectedSample = false; r.isSample = false; });
-        await idbPutLeads(rows); renderTable(); showToast(`Removed ${rows.length} from Sample`, true);
-      });
-      document.getElementById('bulkClearPendingBtn').addEventListener('click', async () => {
-        snapshotForUndo();
-        const rows = state.leads.filter(r => state.selectedParcels.has(r.parcel));
-        rows.forEach(r => { if (isPlaceholderValue(r.mailAddr)) r.mailAddr = r.propAddr || 'Verified Mail'; });
-        await idbPutLeads(rows); renderTable(); showToast(`Cleared pending on ${rows.length} rows`, true);
-      });
-      document.getElementById('bulkDeleteBtn').addEventListener('click', async () => {
-        snapshotForUndo();
-        const parcels = Array.from(state.selectedParcels);
-        state.leads = state.leads.filter(r => !state.selectedParcels.has(r.parcel));
-        state.selectedParcels.clear();
-        await idbDeleteLeads(parcels); renderTable(); showToast(`Deleted ${parcels.length} rows`, true);
+      $("snapBtn").addEventListener("click", async () => {
+        const totalOwed = leads.reduce((sum, r) => sum + parseNum(r.taxOwed), 0);
+        await idbPutMany("snapshots", [{
+          createdAt: new Date().toLocaleString(),
+          count: leads.length,
+          totalOwed
+        }]);
+        snapshots = await idbAll("snapshots");
+        render();
+        $("msgBox").textContent = `Saved pull snapshot #${snapshots[snapshots.length - 1]?.id || "new"}.`;
       });
 
-      // Sample auto-pick
-      const pickTopN = async n => {
-        snapshotForUndo();
-        const top = new Set(getFilteredSortedRows().slice(0, n).map(x => x.row.parcel));
-        state.leads.forEach(r => { const hit = top.has(r.parcel); r.selectedSample = hit; r.isSample = hit; });
-        await idbPutLeads(state.leads); renderTable(); showToast(`Auto-picked Top ${n}`, true);
-      };
-      document.getElementById('toolbarAutoPickTop5Btn').addEventListener('click', () => pickTopN(5));
-      document.getElementById('autoPickTop5Btn').addEventListener('click', () => pickTopN(5));
-      document.getElementById('autoPickSampleBtn').addEventListener('click', () => pickTopN(10));
-
-      // Pace & Workflow
-      document.querySelectorAll('[data-add-sale]').forEach(b => b.addEventListener('click', async () => { state.salesTotal += Number(b.dataset.addSale) || 0; await idbSetMeta('salesTotal', state.salesTotal); renderWorkflowViews(); }));
-      document.getElementById('resetSalesBtn').addEventListener('click', async () => { state.salesTotal = 0; await idbSetMeta('salesTotal', 0); renderWorkflowViews(); });
-      document.getElementById('pullDateInput').addEventListener('change', async e => { state.pullDate = e.target.value || '2026-12-23'; await idbSetMeta('pullDate', state.pullDate); renderWorkflowViews(); });
-      document.getElementById('radarMonthSelect').addEventListener('change', e => { state.radarMonth = Number(e.target.value) || 1; renderCalendarRadar(); renderWorkflowViews(); });
-      document.querySelectorAll('[data-radar-group]').forEach(btn => btn.addEventListener('click', async () => {
-        const map = { monthly: 'TX', spring: 'AZ', fall: 'CO' };
-        state.stateCode = map[btn.dataset.radarGroup] || 'NE'; state.county = getCountiesForState(state.stateCode)[0];
-        populateStateCountyDropdowns(state.stateCode, state.county); syncCountyUrlEditorUI();
-        await idbSetMeta('stateCode', state.stateCode); await idbSetMeta('county', state.county);
-        renderPresets(); renderTable();
-      }));
-
-      document.getElementById('copySampleSummaryBtn').addEventListener('click', () => { copyTextSafe(document.getElementById('samplePreviewBox').textContent); showToast('Copied sample pitch'); });
-      document.getElementById('addTestimonialBtn').addEventListener('click', async () => {
-        const buyer = document.getElementById('testBuyerInput').value.trim(), quote = document.getElementById('testQuoteInput').value.trim();
-        if (!buyer || !quote) return;
-        state.testimonials.push({ buyer, county: document.getElementById('testCountyInput').value.trim() || `${state.county}, ${state.stateCode}`, quote });
-        await idbSetMeta('testimonials', state.testimonials); document.getElementById('testBuyerInput').value = ''; document.getElementById('testQuoteInput').value = ''; renderWorkflowViews();
-      });
-      document.getElementById('copyHooksBtn').addEventListener('click', () => { copyTextSafe(document.getElementById('hooksOutput').value); showToast('Copied hooks'); });
-      document.getElementById('copyDisclosureBtn').addEventListener('click', () => { copyTextSafe(document.getElementById('disclosureText').value); showToast('Copied disclosure'); });
-      document.getElementById('copyHandoffBtn').addEventListener('click', () => { copyTextSafe(document.getElementById('handoffDmBox').value); showToast('Copied Handoff DM'); });
-      document.querySelectorAll('.export-csv-btn').forEach(btn => btn.addEventListener('click', () => exportCsv(btn.dataset.exportMode)));
-      document.getElementById('addCrmBtn').addEventListener('click', async () => {
-        const name = document.getElementById('crmNameInput').value.trim(); if (!name) return;
-        state.crm.push({ name, batch: document.getElementById('crmBatchInput').value.trim() || `${state.county} T1`, amount: Number(document.getElementById('crmAmountInput').value) || 0 });
-        await idbSetMeta('crm', state.crm); document.getElementById('crmNameInput').value = ''; document.getElementById('crmAmountInput').value = ''; renderWorkflowViews();
+      $("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), leads, snapshots }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tax-lead-engine-v7-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
       });
 
-      window.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); }
-        else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); document.getElementById('nextMissingLookupBtn').click(); }
+      $("downloadCsvBtn").addEventListener("click", () => {
+        const blob = new Blob([toCsv(leads)], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tax-leads-v7.csv";
+        a.click();
+        URL.revokeObjectURL(url);
       });
-    }
 
-    async function init() {
-      const savedTheme = lsGet('tle_v7_theme', 'dark');
-      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-      db = await openDB();
+      $("copyExportBtn").addEventListener("click", async () => {
+        await navigator.clipboard?.writeText(toCsv(leads));
+        $("msgBox").textContent = "Copied full CSV export.";
+      });
 
-      state.stateCode = await idbGetMeta('stateCode', 'NE');
-      state.county = normalizeJurisdictionName(await idbGetMeta('county', 'Sarpy County'));
-      state.countyUrls = await idbGetMeta('countyUrls', {});
-      state.calendarOverrides = await idbGetMeta('calendarOverrides', {});
-      state.pullDate = await idbGetMeta('pullDate', '2026-12-23');
-      state.weather = await idbGetMeta('weather', state.weather);
-      state.salesTotal = Number(await idbGetMeta('salesTotal', 0)) || 0;
-      state.activeStep = Number(await idbGetMeta('activeStep', 1)) || 1;
-      state.mode = await idbGetMeta('mode', 'lenient');
-      state.autoSort = Boolean(await idbGetMeta('autoSort', true));
-      state.presets = await idbGetMeta('presets', DEFAULT_PRESETS);
-      state.testimonials = await idbGetMeta('testimonials', []);
-      state.crm = await idbGetMeta('crm', []);
-      state.baselineMap = await idbGetMeta('baselineMap', {});
-      state.baselineMeta = await idbGetMeta('baselineMeta', null);
+      $("printBtn").addEventListener("click", () => window.print());
+      $("filterInp").addEventListener("input", render);
+      $("minOwedInp").addEventListener("input", render);
 
-      let leads = await idbGetAllLeads();
-      if (!leads?.length) { leads = STARTER_7.map(normalizeRow); await idbClearAndReplaceLeads(leads); }
-      state.leads = leads.map(normalizeRow);
-
-      if (state.baselineMeta) {
-        document.getElementById('baselineBadge').textContent = `${state.baselineMeta.stateCode} · ${state.baselineMeta.county} · ${state.baselineMeta.count} rows · ${state.baselineMeta.date}`;
-      }
-      document.getElementById('pullDateInput').value = state.pullDate;
-      document.getElementById('autoSortBtn').textContent = `Auto-Sort Priority: ${state.autoSort ? 'ON' : 'OFF'}`;
-
-      const tickClock = () => {
-        document.getElementById('clockBadge').textContent = new Date().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-      };
-      tickClock();
-      setInterval(tickClock, 30000);
-
-      renderWeatherBadge();
-      populateStateCountyDropdowns(state.stateCode, state.county);
-      syncCountyUrlEditorUI();
-      renderPresets();
-      wireEvents();
-      renderStepper();
-      renderTable();
-    }
-
-    window.addEventListener('DOMContentLoaded', init);
-  })();
+      (async () => {
+        applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+        db = await openDb();
+        leads = await idbAll("leads");
+        snapshots = await idbAll("snapshots");
+        render();
+      })();
+    })();
   </script>
 </body>
 </html>
